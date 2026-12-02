@@ -168,7 +168,8 @@ body.admin-mode #resources .micro-resource-grid{display:none}
 #benchWorkflow .micro-flow-tree-stage{min-width:max-content;width:max-content;zoom:var(--micro-tree-zoom,.68)!important}
 #benchWorkflow .micro-flow-tree{min-width:max-content;justify-content:center;padding:16px 28px 110px}
 #benchWorkflow .micro-flow-branches{grid-auto-flow:column;grid-auto-columns:minmax(230px,max-content);grid-template-columns:none;width:max-content;gap:34px}
-#benchWorkflow .micro-flow-node-wrap{min-width:230px;width:auto}
+#benchWorkflow .micro-flow-node-wrap{min-width:230px;width:max-content}
+#benchWorkflow .micro-flow-node-row{flex-direction:row;align-items:flex-start;justify-content:center}
 #benchWorkflow .micro-flow-link-path{stroke-dasharray:none}
 #benchWorkflow .micro-flow-tree-path,#benchWorkflow .micro-flow-link-path,.bench-flow-export .micro-flow-tree-path,.bench-flow-export .micro-flow-link-path{stroke:#1a7a5e;stroke-width:2.6;opacity:1;marker-end:url(#bench-flow-arrow)}
 :is(#benchWorkflow,.bench-flow-export) .micro-flow-node{box-sizing:border-box;width:230px;min-width:230px;max-width:230px;min-height:54px;padding:7px 10px;border:2px solid var(--node-border,#1a7a5e);border-radius:7px;background:var(--node-fill,#fff);color:var(--deep);font:700 18px/1.13 Arial,sans-serif;box-shadow:0 2px 5px rgba(14,70,55,.1)}
@@ -722,7 +723,6 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
       var third=second+' > '+read;
       paths.push(third+' > Day __: first read / action > Day __: next read / action > Day __: later read / final action');
       styles[branch]={shape:'step',fillColor:'#dff4eb',borderColor:'#0b4f3d'};
-      edges[branch]={label:name,fromPort:'bottom',toPort:'top'};
     }
     addCultureBench('AFB','Set up AFB culture per bench SOP','Incubate in assigned AFB system','Follow AFB read schedule');
     addCultureBench('Blood','Load blood culture bottles into instrument','Incubate / monitor in blood culture instrument','Review instrument status and flagged bottles');
@@ -736,7 +736,6 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     paths.push(decision+' > No: route to ordered molecular method > Review result / reflex per SOP');
     styles[molecular]={shape:'step',fillColor:'#dff4eb',borderColor:'#0b4f3d'};
     styles[decision]={shape:'question',fillColor:'#ffffff',borderColor:'#1a7a5e'};
-    edges[molecular]={label:'PCR / Molecular',fromPort:'bottom',toPort:'top'};
     edges[decision+' > Yes: load on Genex at receipt']={label:'Yes',fromPort:'bottom',toPort:'top'};
     edges[decision+' > No: route to ordered molecular method']={label:'No',fromPort:'bottom',toPort:'top'};
     return {id:'bench_main',title:'Specimen to Bench Workflow',root:root,font:'arial',note:'Editable starter map. Replace day blanks, culture setup, incubation, and instrument actions with your validated bench SOP.',paths:paths,nodeStyles:styles,treeEdges:edges,colors:{}};
@@ -2760,11 +2759,15 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
   }
   function applySimpleTreeZoom(chartId,zoom){
     zoom=Math.max(.22,Math.min(1.25,Number(zoom)||.68));
+    var canvas=document.querySelector('[data-simple-tree-canvas="'+chartId+'"]');
+    var previousZoom=Number(simpleTreeZoom[chartId])||zoom;
+    var center=canvas?(canvas.scrollLeft+canvas.clientWidth/2)/previousZoom:0;
     simpleTreeZoom[chartId]=Number(zoom.toFixed(2));
     var stage=document.querySelector('[data-simple-tree-stage="'+chartId+'"]');
     if(stage)stage.style.setProperty('--micro-tree-zoom',simpleTreeZoom[chartId].toFixed(2));
     var label=document.querySelector('[data-simple-tree-zoom-label="'+chartId+'"]');
     if(label)label.textContent=Math.round(simpleTreeZoom[chartId]*100)+'%';
+    if(canvas&&/^bench_/.test(chartId))requestAnimationFrame(function(){canvas.scrollLeft=Math.max(0,center*zoom-canvas.clientWidth/2)});
     setTimeout(function(){drawSimpleFlowLinks(chartId)},50);
   }
   function fitSimpleTree(chartId,mode){
@@ -3447,7 +3450,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
       if(link.label){var middle=points[Math.floor(points.length/2)];paths.push('<text class="micro-flow-link-label" x="'+middle.x.toFixed(1)+'" y="'+(middle.y-5).toFixed(1)+'" text-anchor="middle">'+escapeHtml(link.label)+'</text>');}
       if(scope===document||!scope)simpleFlowLinkClickTargets.push({chartId:chart.id,linkId:link.id,points:points});
     });
-    layer.innerHTML=(/^bench_/.test(chart.id)?'<defs><marker id="bench-flow-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1a7a5e"/></marker></defs>':'')+paths.join('');
+    layer.innerHTML=(/^bench_/.test(chart.id)?'<defs><marker id="bench-flow-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1a7a5e"/></marker></defs>':'')+paths.join('');
   }
   function drawSimpleFlowLinks(chartId){
     var chart=simpleChartById(chartId);
@@ -3761,6 +3764,8 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     }
     if(!activeChartId||!visibleCharts.some(function(chart){return chart.id===activeChartId}))activeChartId=visibleCharts[0].id;
     var active=simpleChartById(activeChartId)||visibleCharts[0];
+    var firstBenchView=benchSection&&!Object.prototype.hasOwnProperty.call(simpleTreeZoom,active.id);
+    if(firstBenchView)simpleTreeZoom[active.id]=.64;
     simpleEnsureSelection(active);
     var tabs='<div class="simple-flow-tabs">'+visibleCharts.map(function(chart){
       return '<span class="simple-flow-tab-wrap"><button type="button" class="simple-flow-tab '+(chart.id===active.id?'active':'')+'" data-action="select-simple-chart" data-chart="'+chart.id+'">'+escapeHtml(chart.title||'Flowchart')+'</button><button type="button" class="simple-flow-delete" data-action="delete-simple-chart" data-chart="'+chart.id+'">&times;</button></span>';
@@ -3770,6 +3775,12 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     var tray='<div class="micro-flow-editor-tray"><div class="micro-flow-preview-head"><div class="micro-flow-title-row"><h2>'+escapeHtml(active.title||'Untitled Flowchart')+'</h2>'+(active.note?'<p>'+escapeHtml(active.note)+'</p>':'')+'<div class="micro-flow-meta">'+escapeHtml(meta)+(simpleFlowConnectFrom?' / linking: choose another box':'')+'</div></div><div class="micro-flow-toolbar"><button type="button" class="micro-flow-tool-btn" data-action="zoom-simple-tree" data-chart="'+active.id+'" data-zoom="out">Zoom out</button><span class="micro-flow-zoom-pill" data-simple-tree-zoom-label="'+active.id+'">'+Math.round((simpleTreeZoom[active.id]||.68)*100)+'%</span><button type="button" class="micro-flow-tool-btn" data-action="zoom-simple-tree" data-chart="'+active.id+'" data-zoom="in">Zoom in</button><button type="button" class="micro-flow-tool-btn" data-action="fit-simple-tree" data-chart="'+active.id+'">Fit</button><button type="button" class="micro-flow-tool-btn" data-action="page-fit-simple-tree" data-chart="'+active.id+'">Page fit</button><button type="button" class="micro-flow-tool-btn micro-flow-admin-action" data-action="toggle-simple-hand" data-chart="'+active.id+'" aria-pressed="'+simpleFlowMoveMode+'">✋ Move</button><button type="button" class="micro-flow-tool-btn micro-flow-admin-action" data-action="simple-auto-layout" data-chart="'+active.id+'">Auto arrange</button><button type="button" class="micro-flow-tool-btn micro-flow-admin-action" data-action="simple-root-add-branch" data-chart="'+active.id+'">+ Branch</button><button type="button" class="micro-flow-tool-btn primary" data-action="export-simple-chart" data-chart="'+active.id+'">Export</button></div></div>'+simpleSelectionPanelHtml(active)+'</div>';
     var benchControls=benchSection?'<div class="bench-flow-chart-fields micro-flow-admin-action"><label>Diagram name<input data-action="bench-chart-title" data-chart="'+active.id+'" maxlength="80" value="'+escapeHtml(active.title||'')+'"></label><label>Diagram note<input data-action="bench-chart-note" data-chart="'+active.id+'" value="'+escapeHtml(active.note||'')+'"></label></div>':'';
     grid.innerHTML='<div class="micro-flow-layout">'+tabs+'<div class="simple-flow-card micro-flow-builder-card '+(benchSection?'bench-flow-card':'')+'" data-simple-card="'+active.id+'" style="--micro-flow-font-family:'+escapeHtml(simpleFontStack(active.font))+'">'+benchControls+tray+simpleChartPreviewHtml(active)+admin+'</div></div>';
+    if(firstBenchView)requestAnimationFrame(function(){
+      var canvas=grid.querySelector('.micro-flow-canvas'),root=grid.querySelector('.micro-flow-node.start');
+      if(!canvas||!root)return;
+      var area=canvas.getBoundingClientRect(),box=root.getBoundingClientRect();
+      canvas.scrollLeft+=box.left+box.width/2-area.left-canvas.clientWidth/2;
+    });
     scheduleSimpleFlowFit();
   }
   function siteWorkupById(id){
