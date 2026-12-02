@@ -109,6 +109,9 @@
 #benchWorkflow .flow-note-card{flex-shrink:0}
 #benchWorkflow .flow-node.question .flow-node-tools{right:22px;top:13px}
 #benchWorkflow .flow-link-path{stroke:#1a7a5e;stroke-dasharray:none;stroke-width:2.4;opacity:1}
+#benchWorkflow .flow-link-layer marker path{fill:#1a7a5e}
+#benchWorkflow [data-arrow-color="black"] .flow-link-path{stroke:#202020}
+#benchWorkflow [data-arrow-color="black"] .flow-link-layer marker path{fill:#202020}
 #benchWorkflow .flow-route-label{font:700 11px Arial;fill:#0b4f3d;stroke:#fff;stroke-width:5;paint-order:stroke;stroke-linejoin:round}
 #benchWorkflow .flow-branch:before,#benchWorkflow .flow-branch:after{display:none}
 #benchWorkflow .flow-branches{gap:34px;margin-top:65px}
@@ -127,6 +130,7 @@
 #benchWorkflow .flow-tool-btn.primary,#benchWorkflow .flow-node-plus{background:#1a7a5e;border-color:#1a7a5e;color:#fff}
 #benchWorkflow .flow-tool-btn[aria-pressed=true]{background:#dff4eb;border-color:#1a7a5e;color:#0b4f3d}
 .bench-print-pages{display:none}
+@media print{body.bench-grayscale-export #benchWorkflow{filter:grayscale(1)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 @media(max-width:760px){#benchWorkflow .flow-canvas{height:72dvh;min-height:430px}}
 @media print{body.bench-printing>*:not(.wrap){display:none!important}body.bench-printing .wrap>.section:not(#benchWorkflow){display:none!important}body.bench-printing #benchWorkflow{display:block!important}body.bench-printing #benchWorkflow .flow-editor-tray{display:none!important}body.bench-printing #benchWorkflow .flow-canvas{height:auto!important;min-height:0!important;overflow:visible!important;border:0!important}body.bench-printing #benchWorkflow .flow-tree{zoom:var(--flow-print-zoom,.58)!important}}
 @media print{body.bench-printing-all #benchWorkflow>.hero,body.bench-printing-all #benchWorkflow>article{display:none!important}body.bench-printing-all #benchWorkflow .bench-print-pages{display:block!important}body.bench-printing-all #benchWorkflow .bench-print-page{break-after:page;page-break-after:always}body.bench-printing-all #benchWorkflow .bench-print-page:last-child{break-after:auto;page-break-after:auto}body.bench-printing-all #benchWorkflow .bench-print-page h2{color:#0b4f3d;font:700 18px Arial,sans-serif;margin:0 0 12px}body.bench-printing-all #benchWorkflow .bench-print-chart{position:relative}body.bench-printing-all #benchWorkflow .bench-print-chart .flow-tree{zoom:var(--bench-page-zoom,1)!important}body.bench-printing-all #benchWorkflow .flow-node-tools{display:none!important}}
