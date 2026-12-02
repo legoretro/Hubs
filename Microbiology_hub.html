@@ -2873,7 +2873,19 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     var label=document.querySelector('[data-simple-tree-zoom-label="'+chartId+'"]');
     if(label)label.textContent=Math.round(simpleTreeZoom[chartId]*100)+'%';
     if(canvas&&/^bench_/.test(chartId))requestAnimationFrame(function(){canvas.scrollLeft=Math.max(0,center*zoom-canvas.clientWidth/2)});
-    setTimeout(function(){drawSimpleFlowLinks(chartId)},50);
+    setTimeout(function(){if(chartId==='all_combined')alignCombinedSpecies();else drawSimpleFlowLinks(chartId)},50);
+  }
+  function alignCombinedSpecies(){
+    var card=document.querySelector('#charts [data-simple-card="all_combined"]');
+    if(!card)return;
+    var stage=card.querySelector('[data-simple-tree-stage]');
+    var rows=Array.from(card.querySelectorAll('.micro-flow-node.terminal')).map(function(node){return node.closest('.micro-flow-node-row')}).filter(Boolean);
+    if(!stage||!rows.length)return;
+    rows.forEach(function(row){row.style.position='relative';row.style.top='0px'});
+    var bottom=Math.max.apply(null,rows.map(function(row){return row.getBoundingClientRect().bottom}));
+    var zoom=Number(simpleTreeZoom.all_combined)||Number(getComputedStyle(stage).zoom)||1;
+    rows.forEach(function(row){row.style.top=((bottom-row.getBoundingClientRect().bottom)/zoom).toFixed(1)+'px'});
+    drawSimpleFlowLinks('all_combined');
   }
   function fitSimpleTree(chartId,mode){
     var canvas=document.querySelector('[data-simple-tree-canvas="'+chartId+'"]');
@@ -3890,6 +3902,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
       var area=canvas.getBoundingClientRect(),box=root.getBoundingClientRect();
       canvas.scrollLeft+=box.left+box.width/2-area.left-canvas.clientWidth/2;
     });
+    if(active.id==='all_combined')setTimeout(alignCombinedSpecies,80);
     if(savedView){
       var restoredCanvas=grid.querySelector('.micro-flow-canvas');
       if(restoredCanvas){restoredCanvas.scrollLeft=savedView.left;restoredCanvas.scrollTop=savedView.top;}
