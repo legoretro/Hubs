@@ -129,6 +129,13 @@ body:not(.admin-mode) .body-map-inputs{display:none}
 #charts .micro-flow-canvas.manual-mode .micro-flow-node-text{cursor:grab}
 #charts .micro-flow-canvas.manual-mode .micro-flow-node{user-select:none}
 #charts .micro-flow-tool-btn[aria-pressed="true"]{background:var(--deep);border-color:var(--deep);color:#fff}
+#charts [data-simple-card="all_combined"] .micro-flow-canvas{height:78dvh;max-height:none;overflow:auto;overflow-anchor:none}
+#charts [data-simple-card="all_combined"] .micro-flow-tree{min-width:max-content;justify-content:center}
+#charts [data-simple-card="all_combined"] .micro-flow-branches{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:minmax(210px,max-content);align-items:stretch}
+#charts [data-simple-card="all_combined"] .micro-flow-branch,#charts [data-simple-card="all_combined"] .micro-flow-node-wrap{height:100%}
+#charts [data-simple-card="all_combined"] .micro-flow-node-wrap{width:max-content;min-width:210px}
+#charts [data-simple-card="all_combined"] .micro-flow-node-row:has(>.micro-flow-node.terminal){margin-top:auto}
+#charts [data-simple-card="all_combined"] .micro-flow-node.terminal{border-left-width:2px;border-radius:999px;background:#e7f5c9}
 @media print{#charts .micro-flow-canvas.manual-mode{background:#fff!important}}
 #overview .lab-layout{display:block;min-width:0}
 #overview .lab-menu{display:none}
@@ -189,6 +196,7 @@ body.admin-mode #resources .micro-resource-grid{display:none}
 .bench-flow-chart-fields input{min-width:220px;max-width:min(420px,80vw);border:1px solid rgba(26,122,94,.34);border-radius:8px;padding:7px 9px;color:var(--deep);background:#fff;font:600 12px Arial,sans-serif}
 @media(max-width:760px){#benchWorkflow .micro-flow-canvas{height:72dvh;min-height:430px}}
 </style>
+<link rel="stylesheet" href="shared/micro-bench-flow.css">
 </head>
 <body class="intro-active">
 <div id="intro">
@@ -348,8 +356,16 @@ body.admin-mode #resources .micro-resource-grid{display:none}
     <article class="card">
       <div class="card-title"><h2>Microbiology Bench Flowcharts</h2><span class="tag">Workflow</span></div>
       <p class="bench-workflow-help">Start at specimen receipt, follow the specimen type, then edit each bench's setup and day-by-day read steps. Day labels are placeholders until your bench schedule is added.</p>
-      <div class="table-tools"><button class="mini-btn" data-action="add-simple-chart">Add Bench Flowchart</button></div>
-      <div class="charts-grid" id="benchWorkflowGrid"></div>
+      <div class="flow-shell">
+        <div class="card flow-builder-card">
+          <div class="flow-editor-tray">
+            <div class="flow-diagrams"><label>Diagram <select id="flowDiagramSelect" onchange="selectFlowDiagram(this.value)"></select></label><span id="flowDiagramCount"></span><button id="flowAddDiagram" class="flow-tool-btn flow-admin-action" onclick="addFlowDiagram()">+ New diagram</button><input id="flowDiagramName" class="flow-admin-action" aria-label="Diagram name" placeholder="Chart name" maxlength="80" oninput="renameFlowDiagram(this.value)" onblur="renameFlowDiagram(this.value,true)"><button class="flow-tool-btn flow-admin-action" id="flowDuplicateDiagram" onclick="duplicateFlowDiagram()">Duplicate chart</button><button class="flow-tool-btn flow-admin-action" onclick="deleteFlowDiagram()">Delete diagram</button><button class="flow-tool-btn" onclick="exportAllFlowcharts()">Export all</button></div>
+            <div class="flow-preview-head"><div><div class="flow-meta" id="flowchartMeta"></div></div><div class="flow-toolbar"><button class="flow-tool-btn" onclick="zoomFlowchart(-0.1)">−</button><span class="flow-zoom-pill" id="flowZoomLabel">64%</span><button class="flow-tool-btn" onclick="zoomFlowchart(0.1)">+</button><button class="flow-tool-btn" onclick="fitFlowchart()">Closer View</button><button class="flow-tool-btn" onclick="fitFlowchartForLandscape()">Page Fit</button><button class="flow-tool-btn flow-admin-action" id="flowManualModeBtn" type="button" onclick="toggleFlowManualMode()" aria-pressed="false">✋ Move Mode</button><button class="flow-tool-btn flow-admin-action" id="flowAutoLayoutBtn" type="button" onclick="autoArrangeFlowchart()">Auto arrange</button><button class="flow-tool-btn flow-admin-action" id="flowUndoBtn" onclick="undoFlowchartChange()">Undo</button><button class="flow-tool-btn flow-admin-action" id="flowRedoBtn" onclick="redoFlowchartChange()">Redo</button><button class="flow-tool-btn primary" onclick="exportFlowchart()">Export diagram</button><button class="flow-tool-btn flow-admin-action" onclick="saveFlowchartNow()">Save diagram</button><button class="flow-tool-btn flow-admin-action" onclick="resetFlowchartExample()">Reset</button></div></div>
+            <div class="flow-selection-editor flow-admin-action"><div class="flow-selection-heading">Edit selected</div><div class="flow-selection-panel" id="flowSelectionPanel"></div></div>
+          </div>
+          <div id="flowchartViewport" class="flow-canvas"><div id="flowchartPreview" onclick="handleFlowPreviewClick(event)"></div></div>
+        </div>
+      </div>
     </article>
   </section>
 
@@ -373,6 +389,8 @@ body.admin-mode #resources .micro-resource-grid{display:none}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="shared/pdf-export.js"></script>
 <script src="safe-supabase-sync.js"></script>
+<script src="shared/bloodbank-flow.js"></script>
+<script src="shared/micro-bench-flow.js"></script>
 <script>
 const SUPABASE_URL='https://fjrdlasmdhqjqqlvuxwj.supabase.co';
 const SUPABASE_KEY='sb_publishable_UnXRXK6It0PKVmZmixYZeg_WDx9frO2';
@@ -740,6 +758,44 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     edges[decision+' > No: route to ordered molecular method']={label:'No',fromPort:'bottom',toPort:'top'};
     return {id:'bench_main',title:'Specimen to Bench Workflow',root:root,font:'arial',note:'Editable starter map. Replace day blanks, culture setup, incubation, and instrument actions with your validated bench SOP.',paths:paths,nodeStyles:styles,treeEdges:edges,colors:{}};
   }
+  function simpleBenchToBloodBank(chart){
+    chart=chart||{};
+    var root=chart.root||'Specimen received in lab';
+    var rootKey=root;
+    var nodes={},keys={},nextId=0;
+    function add(parts){
+      var key=parts.join(' > ');
+      if(keys[key])return keys[key];
+      var id='bench_'+(++nextId),style=chart.nodeStyles&&chart.nodeStyles[key]||{},note=chart.nodeNotes&&chart.nodeNotes[key]||{},shape=String(style.shape||'').toLowerCase();
+      keys[key]=id;
+      nodes[id]={id:id,type:shape==='question'?'question':shape==='oval'?'terminal':'step',text:parts[parts.length-1],fillColor:style.fillColor||chart.colors&&chart.colors[key]||'#ffffff',borderColor:style.borderColor||'#1a7a5e',note:String(note.text||''),noteOpen:!!note.open,noteColor:note.color||'#e7f5c9',branches:[]};
+      return id;
+    }
+    var rootId=add([root]);
+    (chart.paths||[]).forEach(function(path){
+      var parts=simplePathParts(path);
+      if(!parts.length)return;
+      if(simpleKey(parts[0])!==simpleKey(root))parts.unshift(root);
+      for(var i=1;i<parts.length;i++){
+        var parent=add(parts.slice(0,i)),child=add(parts.slice(0,i+1));
+        if(!nodes[parent].branches.some(function(branch){return branch.to===child})){
+          var edge=chart.treeEdges&&chart.treeEdges[parts.slice(0,i+1).join(' > ')]||{};
+          nodes[parent].branches.push({id:'bench_edge_'+parent+'_'+child,label:edge.label||'Next',to:child,fromSide:edge.fromPort&&edge.fromPort!=='auto'?edge.fromPort:'',toSide:edge.toPort&&edge.toPort!=='auto'?edge.toPort:''});
+        }
+      }
+    });
+    (chart.links||[]).forEach(function(link){
+      var from=keys[link.from],to=keys[link.to];
+      if(from&&to&&!nodes[from].branches.some(function(branch){return branch.to===to}))nodes[from].branches.push({id:link.id||uid('bench_link'),label:link.label||'Next',to:to,fromSide:link.fromPort&&link.fromPort!=='auto'?link.fromPort:'',toSide:link.toPort&&link.toPort!=='auto'?link.toPort:''});
+    });
+    return {rootId:rootId,font:chart.font||'arial',nodes:nodes};
+  }
+  function benchDiagramsFromSimple(charts){
+    var result={};
+    (charts||[]).filter(function(chart){return /^bench_/.test(chart.id)}).forEach(function(chart){result[chart.id==='bench_main'?'main':chart.id]={name:chart.title||'Bench Workflow',data:simpleBenchToBloodBank(chart)}});
+    if(!Object.keys(result).length)result.main={name:'Specimen to Bench Workflow',data:simpleBenchToBloodBank(defaultBenchWorkflowChart())};
+    return result;
+  }
   function defaultSimpleCharts(){
     var root='Gram stain';
     var baseColors={
@@ -925,7 +981,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
       var x=Number(position.x),y=Number(position.y);
       if(Number.isFinite(x)&&Number.isFinite(y))nodeOffsets[key]={x:Math.round(x),y:Math.round(y)};
     });
-    return {id:chart.id||uid('simple'),title:chart.title||('Flowchart '+((index||0)+1)),root:root,note:chart.note||'',font:normalizeSimpleFont(chart.font),paths:paths,colors:Object.assign({},chart.colors||{}),nodeStyles:nodeStyles,nodeNotes:nodeNotes,links:links,treeEdges:treeEdges,nodeOffsets:nodeOffsets,organismImages:organismImages,organismStickers:organismStickers,linkedSiteWorkupId:chart.linkedSiteWorkupId||chart.siteWorkupId||''};
+    return {id:chart.id||uid('simple'),title:chart.title||('Flowchart '+((index||0)+1)),root:root,note:chart.note||'',font:normalizeSimpleFont(chart.font),paths:paths,colors:Object.assign({},chart.colors||{}),nodeStyles:nodeStyles,nodeNotes:nodeNotes,links:links,treeEdges:treeEdges,nodeOffsets:nodeOffsets,organismImages:organismImages,organismStickers:organismStickers,linkedSiteWorkupId:chart.linkedSiteWorkupId||chart.siteWorkupId||'',combinedLayoutVersion:Number(chart.combinedLayoutVersion||0),combinedOriginalPaths:Array.isArray(chart.combinedOriginalPaths)?chart.combinedOriginalPaths:[]};
   }
   function ensureSpecimenBankItem(item,index){
     item=item||{};
@@ -1437,6 +1493,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
       },
       charts:defaultSpecimenCharts(bank),
       simpleCharts:ensureAllCombined(defaultSimpleCharts()),
+      benchFlowcharts:benchDiagramsFromSimple([defaultBenchWorkflowChart()]),
       bodyMapEntries:{},
       visualAidPages:[]
     };
@@ -1572,7 +1629,54 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
         if(!seen[key]){seen[key]=true;paths.push(combined)}
       });
     });
-    return {id:'all_combined',title:'All Combined',root:'Gram stain',note:'One general identification flow, grouped by Gram reaction and test result.',paths:paths,colors:{'Gram stain':'#0b4f3d','Gram stain > Gram Positive':'#7b3aa7','Gram stain > Gram Negative':'#c75584'}};
+    return organizeAllCombined({id:'all_combined',title:'All Combined',root:'Gram stain',note:'One general identification flow, grouped by Gram reaction and major test.',paths:paths,colors:{'Gram stain':'#0b4f3d','Gram stain > Gram Positive':'#7b3aa7','Gram stain > Gram Negative':'#c75584'}});
+  }
+  function combinedMajorTest(parts){
+    var text=parts.slice(2,-1).join(' | ').toLowerCase();
+    if(/acid.fast|afb|mycobacter/.test(text))return 'Acid-fast tests';
+    if(/catalase|coagulase|staph latex/.test(text))return 'Catalase / coagulase tests';
+    if(/oxidase|indole|cetrimide/.test(text))return 'Oxidase / indole tests';
+    if(/lactose|macconkey|sorbitol/.test(text))return 'Lactose fermentation tests';
+    if(/hemolysis|bile solubility|taxo|streppro|pyr/.test(text))return 'Hemolysis / streptococcal tests';
+    if(/yeast|fung|candida|germ tube/.test(text))return 'Yeast / fungal tests';
+    return 'Other major tests';
+  }
+  function organizeAllCombined(chart){
+    if(!chart||Number(chart.combinedLayoutVersion||0)>=1)return chart;
+    var original=(chart.paths||[]).slice(),candidates={},order=[];
+    original.forEach(function(path,index){
+      var parts=simplePathParts(path);
+      if(parts.length<2)return;
+      var terminal=parts[parts.length-1].replace(/\s*\{[^}]+\}/g,'').trim();
+      var key=simpleKey(terminal.replace(/^probable\s+/i,''));
+      if(!key)return;
+      var score=parts.length+parts.filter(function(part){return /catalase|coagulase|oxidase|indole|hemolysis|lactose|pyr|bile|latex|urease|motility/i.test(part)}).length*2;
+      if(!candidates[key]){candidates[key]={parts:parts,score:score,index:index};order.push(key)}
+      else if(score>candidates[key].score)candidates[key]={parts:parts,score:score,index:index};
+    });
+    var maps=['colors','nodeStyles','nodeNotes','nodeOffsets','treeEdges','organismImages','organismStickers'];
+    var nextMaps={};maps.forEach(function(name){nextMaps[name]=Object.assign({},chart[name]||{})});
+    var renamed={};
+    var grouped=order.map(function(key){
+      var parts=candidates[key].parts;
+      var group=combinedMajorTest(parts);
+      var fresh=parts.slice(0,2).concat(group,parts.slice(2));
+      for(var i=1;i<=parts.length;i++){
+        var oldKey=parts.slice(0,i).join(' > ');
+        var newKey=i<=2?oldKey:fresh.slice(0,i+1).join(' > ');
+        renamed[oldKey]=newKey;
+        maps.forEach(function(name){if(chart[name]&&Object.prototype.hasOwnProperty.call(chart[name],oldKey)&&!Object.prototype.hasOwnProperty.call(nextMaps[name],newKey))nextMaps[name][newKey]=chart[name][oldKey]});
+      }
+      var groupKey=fresh.slice(0,3).join(' > ');
+      nextMaps.nodeStyles[groupKey]={shape:'step',fillColor:'#dff4eb',borderColor:'#1a7a5e'};
+      return fresh.join(' > ');
+    });
+    chart.combinedOriginalPaths=original;
+    chart.paths=grouped;
+    maps.forEach(function(name){chart[name]=nextMaps[name]});
+    chart.links=(chart.links||[]).map(function(link){return Object.assign({},link,{from:renamed[link.from]||link.from,to:renamed[link.to]||link.to})});
+    chart.combinedLayoutVersion=1;
+    return chart;
   }
   function ensureAllCombined(charts,restoreMissing){
     var incoming=Array.isArray(charts)?charts:[];
@@ -1583,7 +1687,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
       if(!seen[chart.id]){restored.push(chart);seen[chart.id]=true}
     });
     var existing=incoming.find(function(chart){return chart.id==='all_combined'});
-    var combined=existing||makeAllCombined(restored);
+    var combined=existing?organizeAllCombined(existing):makeAllCombined(restored);
     return [combined].concat(restored);
   }
   function mergeState(incoming){
@@ -1629,6 +1733,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     }
     base.simpleCharts=ensureAllCombined(Array.isArray(incoming.simpleCharts)&&incoming.simpleCharts.length?incoming.simpleCharts.map(normalizeSimpleChart):defaultSimpleCharts(),Number(incoming.simpleChartVersion||0)<SIMPLE_CHART_VERSION);
     if(Number(incoming.benchWorkflowVersion||0)<BENCH_WORKFLOW_VERSION&&!base.simpleCharts.some(function(chart){return chart.id==='bench_main'}))base.simpleCharts.push(normalizeSimpleChart(defaultBenchWorkflowChart()));
+    base.benchFlowcharts=incoming.benchFlowcharts&&typeof incoming.benchFlowcharts==='object'&&Object.keys(incoming.benchFlowcharts).length?incoming.benchFlowcharts:benchDiagramsFromSimple(base.simpleCharts);
     base.visualAidPages=Array.isArray(incoming.visualAidPages)?incoming.visualAidPages:[];
     base.bodyMapEntries=incoming.bodyMapEntries&&typeof incoming.bodyMapEntries==='object'?incoming.bodyMapEntries:{};
     if(incomingWorkupVersion<WORKUP_REQUIREMENTS_VERSION&&Number(incoming.manualTableVersion||0)>=MANUAL_TABLE_VERSION)refreshRequiredWorkupContent(base);
@@ -3754,7 +3859,11 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
   }
   function renderCharts(){
     var benchSection=document.getElementById('benchWorkflow').classList.contains('active');
-    var grid=document.getElementById(benchSection?'benchWorkflowGrid':'chartsGrid');if(!grid)return;
+    if(benchSection){if(window.renderFlowchart)window.renderFlowchart();return;}
+    var grid=document.getElementById('chartsGrid');if(!grid)return;
+    var oldCanvas=grid.querySelector('.micro-flow-canvas');
+    var oldChart=grid.querySelector('[data-simple-card]');
+    var savedView=oldCanvas&&oldChart&&oldChart.dataset.simpleCard===activeChartId?{left:oldCanvas.scrollLeft,top:oldCanvas.scrollTop,pageX:window.scrollX,pageY:window.scrollY}:null;
     state.simpleCharts=ensureAllCombined((state.simpleCharts&&state.simpleCharts.length?state.simpleCharts:defaultSimpleCharts()).map(normalizeSimpleChart));
     var visibleCharts=state.simpleCharts.filter(function(chart){return benchSection?/^bench_/.test(chart.id):!/^bench_/.test(chart.id)});
     if(!visibleCharts.length){
@@ -3781,7 +3890,12 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
       var area=canvas.getBoundingClientRect(),box=root.getBoundingClientRect();
       canvas.scrollLeft+=box.left+box.width/2-area.left-canvas.clientWidth/2;
     });
-    scheduleSimpleFlowFit();
+    if(savedView){
+      var restoredCanvas=grid.querySelector('.micro-flow-canvas');
+      if(restoredCanvas){restoredCanvas.scrollLeft=savedView.left;restoredCanvas.scrollTop=savedView.top;}
+      window.scrollTo(savedView.pageX,savedView.pageY);
+      requestAnimationFrame(function(){if(restoredCanvas){restoredCanvas.scrollLeft=savedView.left;restoredCanvas.scrollTop=savedView.top;}window.scrollTo(savedView.pageX,savedView.pageY);});
+    }else scheduleSimpleFlowFit();
   }
   function siteWorkupById(id){
     state.siteWorkups=(Array.isArray(state.siteWorkups)&&state.siteWorkups.length?state.siteWorkups:defaultSiteWorkups()).map(normalizeSiteWorkup);
@@ -4043,7 +4157,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     var box=document.getElementById('exportOptions');if(!box)return;
     box.innerHTML=EXPORT_ITEMS.map(function(item){return '<label><input type="checkbox" class="export-check" value="'+item[0]+'" checked> '+escapeHtml(item[1])+'</label>'}).join('');
   }
-  function renderAll(){Object.keys(state.tables).forEach(renderTable);renderResourceCards();renderCharts();renderVisualAids();renderBodySiteDiagram();renderSiteWorkups();renderExportOptions();document.body.classList.toggle('admin-mode',editMode)}
+  function renderAll(){if(window.microBenchSetAdmin)window.microBenchSetAdmin(editMode);document.body.classList.toggle('admin-mode',editMode);Object.keys(state.tables).forEach(renderTable);renderResourceCards();renderCharts();renderVisualAids();renderBodySiteDiagram();renderSiteWorkups();renderExportOptions();document.body.classList.toggle('admin-mode',editMode)}
   function setEditMode(on){if(on&&!isAdmin){toggleAdminLogin();return}if(!on)collectVisibleState();editMode=!!on;document.body.classList.toggle('admin-mode',editMode);renderAll()}
   function hasBlockedSave(){return !!(safeDoc&&safeDoc.isBlocked&&safeDoc.isBlocked())}
   function exitAdminLocally(message,isError){clearTimeout(saveTimer);collectVisibleState();saveLocal();isAdmin=false;if(syncPresence)syncPresence.setAdminMode(false);editMode=false;document.getElementById('adminBadge').classList.remove('visible');setEditMode(false);showToast(message||'Exited Admin',!!isError)}
@@ -5153,6 +5267,14 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
   window.addEventListener('resize',scheduleSimpleFlowFit);
   window.addEventListener('beforeunload',function(){collectVisibleState();saveLocal()});
   window.addEventListener('load',function(){setTimeout(function(){var left=document.getElementById('doorLeft');var right=document.getElementById('doorRight');if(left)left.classList.add('open');if(right)right.classList.add('open');setTimeout(function(){var intro=document.getElementById('intro');document.body.classList.remove('intro-active');if(intro){intro.style.opacity='0';intro.style.transition='opacity .5s';setTimeout(function(){intro.style.display='none'},500)}},1100)},1500)});
+  window.microBenchBridge={
+    getDiagrams:function(){return state.benchFlowcharts||benchDiagramsFromSimple(state.simpleCharts)},
+    setDiagrams:function(diagrams){state.benchFlowcharts=diagrams;touchState();saveLocal()},
+    starterData:function(){return simpleBenchToBloodBank(defaultBenchWorkflowChart())},
+    saveDraft:function(){touchState();saveLocal();if(isAdmin)scheduleSave()},
+    saveNow:function(reason){return saveNow(reason||'bench_manual')},
+    toast:showToast
+  };
   loadRemote();
 })();
 </script>
