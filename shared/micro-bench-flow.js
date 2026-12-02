@@ -107,7 +107,7 @@ function normalizeFlowchartData(data) {
     if (!nodes[id] || !point || !Number.isFinite(Number(point.x)) || !Number.isFinite(Number(point.y))) return;
     positions[id] = {x:Math.max(0,Math.min(50000,Number(point.x))),y:Math.max(0,Math.min(50000,Number(point.y)))};
   });
-  return {rootId:rootId, font:normalizeFlowFont(data.font), nodes:nodes, positions:positions, positionsLocked:Boolean(data.positionsLocked), manualPositions:data.manualPositions==null?Boolean(data.positionsLocked):Boolean(data.manualPositions)};
+  return {rootId:rootId, font:normalizeFlowFont(data.font), arrowColor:data.arrowColor==='black'?'black':'green', nodes:nodes, positions:positions, positionsLocked:Boolean(data.positionsLocked), manualPositions:data.manualPositions==null?Boolean(data.positionsLocked):Boolean(data.manualPositions)};
 }
 
 let activeFlowDiagramId='main';
@@ -138,7 +138,7 @@ function duplicateFlowchartData(data){
   });
   const positions={};
   Object.keys(clean.positions).forEach(function(id){positions[ids[id]]=clean.positions[id];});
-  return normalizeFlowchartData({rootId:ids[clean.rootId],font:clean.font,nodes:nodes,positions:positions,positionsLocked:clean.positionsLocked,manualPositions:clean.manualPositions});
+  return normalizeFlowchartData({rootId:ids[clean.rootId],font:clean.font,arrowColor:clean.arrowColor,nodes:nodes,positions:positions,positionsLocked:clean.positionsLocked,manualPositions:clean.manualPositions});
 }
 function duplicateFlowDiagram(){
   if(!isAdmin)return;
@@ -183,7 +183,7 @@ function exportAllFlowcharts(){
   const host=document.createElement('div');host.id='benchPrintPages';host.className='bench-print-pages';
   host.innerHTML=ids.map(function(id){
     const data=normalizeFlowchartData(diagrams[id].data);
-    return '<article class="bench-print-page"><h2>'+escText(diagrams[id].name)+'</h2><div class="bench-print-chart"><svg class="flow-link-layer" aria-hidden="true"></svg><div class="flow-tree">'+renderFlowGraph(data)+'</div>'+flowConnectionMarkers(data)+'</div></article>';
+    return '<article class="bench-print-page"><h2>'+escText(diagrams[id].name)+'</h2><div class="bench-print-chart" data-arrow-color="'+data.arrowColor+'"><svg class="flow-link-layer" aria-hidden="true"></svg><div class="flow-tree">'+renderFlowGraph(data)+'</div>'+flowConnectionMarkers(data)+'</div></article>';
   }).join('');
   document.getElementById('benchWorkflow').appendChild(host);
   host.querySelectorAll('.bench-print-chart').forEach(function(chart){
@@ -198,10 +198,12 @@ function exportAllFlowcharts(){
     routeBloodBankFlow(chart);
   });
   document.body.classList.add('bench-printing','bench-printing-all');
+  applyBenchExportMode();
   window.print();
   setTimeout(clearBenchPrint,1200);
 }
-function clearBenchPrint(){document.body.classList.remove('bench-printing','bench-printing-all');const pages=document.getElementById('benchPrintPages');if(pages)pages.remove();}
+function applyBenchExportMode(){document.body.classList.toggle('bench-grayscale-export',document.getElementById('benchExportMode')?.value==='grayscale');}
+function clearBenchPrint(){document.body.classList.remove('bench-printing','bench-printing-all','bench-grayscale-export');const pages=document.getElementById('benchPrintPages');if(pages)pages.remove();}
 function openFlowExportDetails(){exportFlowchart();}
 function flowchartHistorySnapshot(data) {
   return JSON.stringify(normalizeFlowchartData(data || getFlowchartData()));
@@ -297,6 +299,13 @@ function renderFlowchart() {
   requestAnimationFrame(function(){view.scrollLeft=pos.left;view.scrollTop=pos.top;window.scrollTo(pos.x,pos.y);});
 }
 
+function setBenchArrowColor(value){
+  if(!isAdmin)return;
+  const data=getFlowchartData();
+  data.arrowColor=value==='black'?'black':'green';
+  saveFlowchartData(data,true);
+}
+
 function updateFlowMeta(data) {
   const meta = document.getElementById('flowchartMeta');
   const zoomLabel = document.getElementById('flowZoomLabel');
@@ -317,6 +326,9 @@ function renderFlowGraph(data){
 function renderFlowchartPreview(data) {
   const preview = document.getElementById('flowchartPreview');
   if (!preview) return;
+  preview.dataset.arrowColor=data.arrowColor;
+  const arrowSelect=document.getElementById('benchArrowColor');
+  if(arrowSelect)arrowSelect.value=data.arrowColor;
   if (!preview.dataset.traceBound) {
     preview.dataset.traceBound='true';
     preview.addEventListener('pointerover',function(event){
@@ -556,6 +568,7 @@ function exportFlowchart(){
     card.style.setProperty('--flow-print-zoom',String(flowPrintZoom));
   }
   document.body.classList.add('bench-printing');
+  applyBenchExportMode();
   window.print();
   setTimeout(clearBenchPrint,1200);
 }
