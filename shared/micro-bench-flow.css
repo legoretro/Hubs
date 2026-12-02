@@ -17,6 +17,8 @@
 .flow-selected-title{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:#4f6c5f;font-weight:900;min-width:140px}
 .flow-selected-title strong{display:block;text-transform:none;letter-spacing:0;color:#0b4f3d;font-size:13px;margin-top:2px;max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .flow-control{display:flex;flex-direction:column;gap:3px;font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:#4f6c5f;font-weight:900}
+#benchWorkflow .flow-control.flow-admin-action{display:none}
+.admin-mode #benchWorkflow .flow-control.flow-admin-action{display:flex}
 .flow-select{min-width:96px;border:1px solid #b8dfcf;border-radius:10px;background:#fff;color:#0b4f3d;font-family:var(--flow-font-family);font-size:12px;font-weight:800;padding:6px 8px}
 .flow-action-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .flow-connection-move{border:1px solid #efbdca;border-radius:10px;padding:8px 10px;background:#fffaf9;min-width:245px;color:#0b4f3d}
