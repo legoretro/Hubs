@@ -129,13 +129,14 @@ body:not(.admin-mode) .body-map-inputs{display:none}
 #charts .micro-flow-canvas.manual-mode .micro-flow-node-text{cursor:grab}
 #charts .micro-flow-canvas.manual-mode .micro-flow-node{user-select:none}
 #charts .micro-flow-tool-btn[aria-pressed="true"]{background:var(--deep);border-color:var(--deep);color:#fff}
-#charts [data-simple-card="all_combined"] .micro-flow-canvas{height:78dvh;max-height:none;overflow:auto;overflow-anchor:none}
-#charts [data-simple-card="all_combined"] .micro-flow-tree{min-width:max-content;justify-content:center}
-#charts [data-simple-card="all_combined"] .micro-flow-branches{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:minmax(210px,max-content);align-items:stretch}
-#charts [data-simple-card="all_combined"] .micro-flow-branch,#charts [data-simple-card="all_combined"] .micro-flow-node-wrap{height:100%}
-#charts [data-simple-card="all_combined"] .micro-flow-node-wrap{width:max-content;min-width:210px}
-#charts [data-simple-card="all_combined"] .micro-flow-node-row:has(>.micro-flow-node.terminal){margin-top:auto}
-#charts [data-simple-card="all_combined"] .micro-flow-node.terminal{border-left-width:2px;border-radius:999px;background:#e7f5c9}
+#charts .consolidated-flow-card .micro-flow-canvas{height:78dvh;max-height:none;overflow:auto;overflow-anchor:none}
+#charts .consolidated-flow-card .micro-flow-tree{min-width:max-content;justify-content:center}
+#charts .consolidated-flow-card .micro-flow-branches{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:minmax(210px,max-content);align-items:stretch}
+#charts .consolidated-flow-card .micro-flow-branch,#charts .consolidated-flow-card .micro-flow-node-wrap{height:100%}
+#charts .consolidated-flow-card .micro-flow-node-wrap{width:max-content;min-width:210px}
+#charts .consolidated-flow-card .micro-flow-node-row:has(>.micro-flow-node.terminal){margin-top:auto}
+#charts .consolidated-flow-card .micro-flow-node.terminal{border-left-width:2px;border-radius:999px;background:#e7f5c9}
+#charts .consolidated-flow-card .micro-flow-node.link-source{border-radius:9px;background:#f5fff9;border-left-width:2px}
 @media print{#charts .micro-flow-canvas.manual-mode{background:#fff!important}}
 #overview .lab-layout{display:block;min-width:0}
 #overview .lab-menu{display:none}
@@ -296,7 +297,7 @@ body.admin-mode #resources .micro-resource-grid{display:none}
             <div class="body-map-panel">
               <h3>Go to Flowchart</h3>
               <div class="body-map-list body-map-vertical-list">
-                <button type="button" data-action="jump-simple-chart" data-chart="all_combined">All Combined</button>
+                <button type="button" data-action="jump-simple-chart" data-chart="flow_gram_positive">Gram Positive (+)</button>
               </div>
             </div>
           </div>
@@ -345,8 +346,7 @@ body.admin-mode #resources .micro-resource-grid{display:none}
   <section class="section" id="charts">
       <div class="hero"><h1>Flowchart</h1></div>
     <article class="card">
-      <div class="card-title"><h2>Specimen Flow Builder</h2><span class="tag">Flow</span></div>
-      <div class="table-tools"><button class="mini-btn" data-action="add-simple-chart">Add Flowchart</button></div>
+      <div class="card-title"><h2>Organism Flow Builder</h2><span class="tag">Flow</span></div>
       <div class="charts-grid" id="chartsGrid"></div>
     </article>
   </section>
@@ -408,11 +408,12 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
   var SPECIMEN_BANK_VERSION=6;
   var WORKUP_REQUIREMENTS_VERSION=3;
   var SITE_WORKUP_VERSION=7;
-  var SIMPLE_CHART_VERSION=6;
+  var SIMPLE_CHART_VERSION=7;
   var BENCH_WORKFLOW_VERSION=1;
   var MANUAL_TABLE_VERSION=2;
   var activeVisualAidPage=0;
   var MEDIA_TESTS_VERSION=2;
+  var THREE_FLOW_IDS=['flow_gram_positive','flow_gram_negative','flow_others'];
   var state=defaultState();
   var activeChartId=null;
   var activeSiteWorkupId=null;
@@ -1438,7 +1439,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     ['gram_positive','gram_negative','media_tests','micro_tests'].forEach(function(id){
       base.tables[id]=fresh.tables[id];
     });
-    base.simpleCharts=defaultSimpleCharts();
+    // Keep personal flowchart edits while refreshing the reference tables.
     var bocSpec=(base.specimenBank||[]).find(function(item){return item.id==='boc_summary'})||{id:'boc_summary',name:'BOC Summary',category:'Summary',note:'All practical unknown organisms from the BOC/class list.'};
     var refreshedBoc=makeSpecimenChart(bocSpec);
     var replaced=false;
@@ -1492,7 +1493,9 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
         resources:makeTable('Resources',['Type','Title','Notes'],microbiologyResourceRows(),false)
       },
       charts:defaultSpecimenCharts(bank),
-      simpleCharts:ensureAllCombined(defaultSimpleCharts()),
+      simpleCharts:makeThreeSimpleCharts(defaultSimpleCharts()),
+      simpleChartGroupingVersion:1,
+      simpleChartArchive:[],
       benchFlowcharts:benchDiagramsFromSimple([defaultBenchWorkflowChart()]),
       bodyMapEntries:{},
       visualAidPages:[]
@@ -1678,6 +1681,128 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     chart.combinedLayoutVersion=1;
     return chart;
   }
+  function isThreeFlowChart(id){return THREE_FLOW_IDS.indexOf(id)>-1}
+  function organismIdentity(label){
+    return simpleKey(String(label||'').replace(/\s*\{[^}]+\}/g,'').replace(/^probable\s+/i,''));
+  }
+  function gramFlowBucket(parts){
+    var name=organismIdentity(parts[parts.length-1]);
+    var group=String(parts[1]||'').toLowerCase();
+    if(name==='anaerobic organisms')return 'split_anaerobes';
+    if(/clostridioides|clostridium|cutibacterium|actinomyces|peptostreptococcus|finegoldia|erysipelothrix/.test(name))return 'flow_gram_positive';
+    if(/fusobacterium|bacteroides|prevotella|porphyromonas|veillonella|bilophila/.test(name))return 'flow_gram_negative';
+    if(/gram positive|gram\s*\+/.test(group))return 'flow_gram_positive';
+    if(/gram negative|gram\s*[-=]/.test(group))return 'flow_gram_negative';
+    return 'flow_others';
+  }
+  function threeFlowGroup(bucket,sourceGroup,body,parts){
+    var lower=String(sourceGroup||'').toLowerCase();
+    if(lower==='anaerobes')return 'Anaerobic workup';
+    if(bucket==='flow_others'){
+      if(/yeast|fung/.test(lower))return 'Yeast / Fungi';
+      if(/acid fast/.test(lower))return 'Acid Fast';
+      if(/special/.test(lower))return 'Special / Gram-variable';
+      return 'Other workup';
+    }
+    if(/special/.test(lower))return 'Special bacterial workup';
+    if(/tests$/i.test(String(body[0]||'')))return body[0];
+    return combinedMajorTest(['Gram stain',sourceGroup].concat(body));
+  }
+  function isSpecimenContextStep(step){return /^(Other Body Fluids:|Special blood culture workup$|Deep wound or abscess$|Normal stool flora context$)/i.test(step)}
+  function makeThreeSimpleCharts(sourceCharts){
+    var defaults=defaultSimpleCharts(),defaultPaths={};
+    defaults.forEach(function(chart){defaultPaths[chart.id]={};(chart.paths||[]).forEach(function(path){defaultPaths[chart.id][simpleKey(path)]=true})});
+    var defaultCombined=makeAllCombined(defaults);defaultPaths.all_combined={};
+    (defaultCombined.paths||[]).forEach(function(path){defaultPaths.all_combined[simpleKey(path)]=true});
+    var roots={flow_gram_positive:'Gram Positive (+)',flow_gram_negative:'Gram Negative (-)',flow_others:'Others'};
+    var titles={flow_gram_positive:'Gram Positive (+)',flow_gram_negative:'Gram Negative (-)',flow_others:'Others'};
+    var candidates={},order=[],allCandidates=[],genericAnaerobes=false;
+    (sourceCharts||[]).filter(function(chart){return chart&&!/^bench_/.test(chart.id)&&!isThreeFlowChart(chart.id)}).forEach(function(chart){
+      (chart.paths||[]).forEach(function(path){
+        var parts=simplePathParts(path);
+        if(parts.length<2)return;
+        var bucket=gramFlowBucket(parts);
+        if(bucket==='split_anaerobes'){genericAnaerobes=true;return}
+        var key=organismIdentity(parts[parts.length-1]);
+        if(!key)return;
+        var known=/^(gram positive|gram negative|yeast \/ fungi|acid fast|anaerobes|other \/ special)$/i.test(parts[1]||'');
+        var sourceGroup=known?parts[1]:'Other / Special';
+        var bodyStart=known?2:1;
+        if(chart.id==='all_combined'&&/tests$/i.test(parts[bodyStart]||''))bodyStart++;
+        var bodyIndices=[];
+        for(var partIndex=bodyStart;partIndex<parts.length;partIndex++)if(partIndex===parts.length-1||!isSpecimenContextStep(parts[partIndex]))bodyIndices.push(partIndex);
+        var body=bodyIndices.map(function(index){return parts[index]});
+        if(!body.length)return;
+        var group=threeFlowGroup(bucket,sourceGroup,body,parts);
+        var newParts=[roots[bucket],group].concat(body);
+        var custom=!(defaultPaths[chart.id]&&defaultPaths[chart.id][simpleKey(path)]);
+        var terminalKey=parts.join(' > ');
+        var decorated=['nodeNotes','organismImages','organismStickers','nodeStyles','nodeOffsets'].some(function(map){return chart[map]&&chart[map][terminalKey]})||!!(chart.colors&&chart.colors[terminalKey]);
+        var testCount=body.filter(function(step){return /catalase|coagulase|oxidase|indole|hemolysis|lactose|pyr|bile|latex|urease|motility|h2s/i.test(step)}).length;
+        var candidate={key:key,bucket:bucket,chart:chart,parts:parts,newParts:newParts,bodyStart:bodyStart,bodyIndices:bodyIndices,score:(custom?1000:0)+(decorated?600:0)+(chart.id==='all_combined'?50:0)+body.length*2+testCount*3};
+        allCandidates.push(candidate);
+        if(!candidates[key]){candidates[key]=candidate;order.push(key)}
+        else if(candidate.score>candidates[key].score)candidates[key]=candidate;
+      });
+    });
+    var charts={};THREE_FLOW_IDS.forEach(function(id){charts[id]={id:id,title:titles[id],root:roots[id],font:'arial',note:'Combined organism workup. Each organism appears once; alternate test routes connect to its box.',paths:[],colors:{},nodeStyles:{},nodeNotes:{},nodeOffsets:{},treeEdges:{},organismImages:{},organismStickers:{},links:[]};charts[id].colors[roots[id]]='#0b4f3d'});
+    var maps=['colors','nodeStyles','nodeNotes','treeEdges','organismImages','organismStickers'];
+    var pathSeen={},keyMap={},terminalKeys={};
+    function addPath(out,parts){var key=simpleKey(parts.join(' > '));if(pathSeen[out.id+'|'+key])return false;pathSeen[out.id+'|'+key]=true;out.paths.push(parts.join(' > '));return true}
+    function copyStyles(candidate,parts){
+      var out=charts[candidate.bucket],source=candidate.chart;
+      for(var i=0;i<Math.min(candidate.bodyIndices.length,parts.length-2);i++){
+        var oldKey=candidate.parts.slice(0,candidate.bodyIndices[i]+1).join(' > '),newKey=parts.slice(0,i+3).join(' > ');
+        keyMap[source.id+'|'+oldKey]=newKey;
+        maps.forEach(function(map){if(source[map]&&Object.prototype.hasOwnProperty.call(source[map],oldKey)&&!Object.prototype.hasOwnProperty.call(out[map],newKey))out[map][newKey]=source[map][oldKey]});
+      }
+      out.nodeStyles[parts.slice(0,2).join(' > ')]={shape:'step',fillColor:'#dff4eb',borderColor:'#1a7a5e'};
+    }
+    var selected=order.map(function(key){return candidates[key]});
+    var groupRanks={flow_gram_positive:['Catalase / coagulase tests','Hemolysis / streptococcal tests','Anaerobic workup','Special bacterial workup','Other major tests'],flow_gram_negative:['Oxidase / indole tests','Lactose fermentation tests','Anaerobic workup','Other major tests'],flow_others:['Yeast / Fungi','Acid Fast','Special / Gram-variable','Other workup']};
+    selected.sort(function(a,b){
+      var ai=groupRanks[a.bucket].indexOf(a.newParts[1]),bi=groupRanks[b.bucket].indexOf(b.newParts[1]);
+      return THREE_FLOW_IDS.indexOf(a.bucket)-THREE_FLOW_IDS.indexOf(b.bucket)||(ai<0?99:ai)-(bi<0?99:bi)||order.indexOf(a.key)-order.indexOf(b.key);
+    });
+    selected.forEach(function(candidate){
+      var out=charts[candidate.bucket];addPath(out,candidate.newParts);copyStyles(candidate,candidate.newParts);
+      terminalKeys[candidate.key]={bucket:candidate.bucket,key:candidate.newParts.join(' > ')};
+    });
+    allCandidates.forEach(function(candidate){
+      var target=terminalKeys[candidate.key];if(!target)return;
+      var oldTerminal=candidate.parts.join(' > ');
+      keyMap[candidate.chart.id+'|'+oldTerminal]=target.key;
+      var targetChart=charts[target.bucket],source=candidate.chart;
+      ['organismImages','organismStickers','nodeStyles','colors'].forEach(function(map){
+        if(source[map]&&source[map][oldTerminal]&&!targetChart[map][target.key])targetChart[map][target.key]=source[map][oldTerminal];
+      });
+      if(source.nodeNotes&&source.nodeNotes[oldTerminal]){
+        var oldNote=source.nodeNotes[oldTerminal],current=targetChart.nodeNotes[target.key];
+        if(!current)targetChart.nodeNotes[target.key]=oldNote;
+        else if(oldNote.text&&current.text&&oldNote.text!==current.text)current.text+='\n'+oldNote.text;
+      }
+      if(candidate===candidates[candidate.key])return;
+      if(candidate.bucket!==target.bucket)return;
+      var out=charts[target.bucket],parent=candidate.newParts.slice(0,-1);
+      if(parent.length<2||parent.join(' > ')===target.key.slice(0,target.key.lastIndexOf(' > ')))return;
+      addPath(out,parent);copyStyles(candidate,parent);
+      var from=parent.join(' > ');
+      if(from!==target.key&&!out.links.some(function(link){return link.from===from&&link.to===target.key}))out.links.push({id:uid('merged_link'),from:from,to:target.key,label:'Same organism',fromPort:'auto',toPort:'auto'});
+    });
+    if(genericAnaerobes){
+      addPath(charts.flow_gram_positive,[roots.flow_gram_positive,'Anaerobic workup','Gram-positive anaerobic organisms — add species']);
+      addPath(charts.flow_gram_negative,[roots.flow_gram_negative,'Anaerobic workup','Gram-negative anaerobic organisms — add species']);
+    }
+    (sourceCharts||[]).forEach(function(source){
+      (source.links||[]).forEach(function(link){
+        var from=keyMap[source.id+'|'+link.from],to=keyMap[source.id+'|'+link.to];
+        if(!from||!to||from===to)return;
+        var out=THREE_FLOW_IDS.map(function(id){return charts[id]}).find(function(chart){return chart.paths.some(function(path){return path===to||path.indexOf(to+' > ')===0})&&chart.paths.some(function(path){return path===from||path.indexOf(from+' > ')===0})});
+        if(out&&!out.links.some(function(item){return item.from===from&&item.to===to}))out.links.push(Object.assign({},link,{id:link.id||uid('merged_link'),from:from,to:to}));
+      });
+    });
+    return THREE_FLOW_IDS.map(function(id){return charts[id]});
+  }
   function ensureAllCombined(charts,restoreMissing){
     var incoming=Array.isArray(charts)?charts:[];
     var restored=incoming.filter(function(chart){return chart.id!=='all_combined'});
@@ -1731,9 +1856,12 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     }else{
       base.charts=defaultSpecimenCharts(base.specimenBank);
     }
-    base.simpleCharts=ensureAllCombined(Array.isArray(incoming.simpleCharts)&&incoming.simpleCharts.length?incoming.simpleCharts.map(normalizeSimpleChart):defaultSimpleCharts(),Number(incoming.simpleChartVersion||0)<SIMPLE_CHART_VERSION);
-    if(Number(incoming.benchWorkflowVersion||0)<BENCH_WORKFLOW_VERSION&&!base.simpleCharts.some(function(chart){return chart.id==='bench_main'}))base.simpleCharts.push(normalizeSimpleChart(defaultBenchWorkflowChart()));
-    base.benchFlowcharts=incoming.benchFlowcharts&&typeof incoming.benchFlowcharts==='object'&&Object.keys(incoming.benchFlowcharts).length?incoming.benchFlowcharts:benchDiagramsFromSimple(base.simpleCharts);
+    var incomingSimple=Array.isArray(incoming.simpleCharts)&&incoming.simpleCharts.length?incoming.simpleCharts.map(normalizeSimpleChart):defaultSimpleCharts();
+    var grouped=Number(incoming.simpleChartGroupingVersion||0)>=1||THREE_FLOW_IDS.every(function(id){return incomingSimple.some(function(chart){return chart.id===id})});
+    base.simpleCharts=grouped?incomingSimple:makeThreeSimpleCharts(incomingSimple);
+    base.simpleChartArchive=Array.isArray(incoming.simpleChartArchive)?incoming.simpleChartArchive:(grouped?[]:incomingSimple.filter(function(chart){return !/^bench_/.test(chart.id)}));
+    base.simpleChartGroupingVersion=1;
+    base.benchFlowcharts=incoming.benchFlowcharts&&typeof incoming.benchFlowcharts==='object'&&Object.keys(incoming.benchFlowcharts).length?incoming.benchFlowcharts:benchDiagramsFromSimple(incomingSimple);
     base.visualAidPages=Array.isArray(incoming.visualAidPages)?incoming.visualAidPages:[];
     base.bodyMapEntries=incoming.bodyMapEntries&&typeof incoming.bodyMapEntries==='object'?incoming.bodyMapEntries:{};
     if(incomingWorkupVersion<WORKUP_REQUIREMENTS_VERSION&&Number(incoming.manualTableVersion||0)>=MANUAL_TABLE_VERSION)refreshRequiredWorkupContent(base);
@@ -1742,6 +1870,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     base.workupRequirementsVersion=WORKUP_REQUIREMENTS_VERSION;
     base.siteWorkupVersion=SITE_WORKUP_VERSION;
     base.simpleChartVersion=SIMPLE_CHART_VERSION;
+    base.simpleChartGroupingVersion=1;
     base.benchWorkflowVersion=BENCH_WORKFLOW_VERSION;
     base.mediaTestsVersion=MEDIA_TESTS_VERSION;
     base.manualTableVersion=MANUAL_TABLE_VERSION;
@@ -2707,6 +2836,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
   function simpleTreeNodeKind(node,depth,chart){
     var cls=simpleTreeNodeClass(node,depth);
     var pathKey=simplePathKey(node.pathParts||[]);
+    if(chart&&(chart.links||[]).some(function(link){return link.from===pathKey})&&!node.children.length)return parseFlowToken(node.label,false).cls==='test'?'Test':'Step';
     var shape=chart?simpleNodeShape(chart,pathKey):'';
     if(shape==='question')return 'Question';
     if(shape==='oval')return 'Oval';
@@ -2792,10 +2922,13 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     depth=depth||0;
     var editable=!!options.editable;
     var pathKey=simplePathKey(node.pathParts);
-    var parsed=parseFlowToken(node.label,!node.children.length);
+    var hasOutLink=(chart.links||[]).some(function(link){return link.from===pathKey});
+    var parsed=parseFlowToken(node.label,!node.children.length&&!hasOutLink);
     var badges=parsed.badges.map(function(badge){return '<span class="micro-flow-badge '+escapeHtml(badgeClass(badge))+'">'+escapeHtml(badge)+'</span>'}).join('');
     var shape=simpleNodeShape(chart,pathKey);
-    var cls=simpleTreeNodeClass(node,depth)+' shape-'+shape+(simpleFlowSelectedPathKey===pathKey&&!simpleFlowSelectedLinkId?' selected':'');
+    var cls=simpleTreeNodeClass(node,depth);
+    if(hasOutLink&&!node.children.length)cls=(cls.replace(/\bterminal\b|\borganism\b/g,'')+' '+(parsed.cls||'')+' link-source').trim();
+    cls+=' shape-'+shape+(simpleFlowSelectedPathKey===pathKey&&!simpleFlowSelectedLinkId?' selected':'');
     var contentAttrs=editable?' contenteditable="true" spellcheck="false" data-action="simple-tree-label" data-chart="'+chart.id+'" data-path-key="'+escapeHtml(pathKey)+'" data-original-label="'+escapeHtml(parsed.label)+'"':'';
     var tools='';
     if(editable){
@@ -2803,7 +2936,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
         '<button type="button" class="micro-flow-mini-btn micro-flow-node-plus" draggable="true" title="Click to add; drag to link" data-action="simple-tree-add-child" data-simple-connect-start="1" data-chart="'+chart.id+'" data-path-key="'+escapeHtml(pathKey)+'">+</button>'+
       '</div>';
     }
-    var isTerminal=!node.children.length;
+    var isTerminal=!node.children.length&&!hasOutLink;
     var offset=(chart.nodeOffsets&&chart.nodeOffsets[pathKey])||{x:0,y:0};
     var rowStyle=offset.x||offset.y?' style="transform:translate('+Number(offset.x||0)+'px,'+Number(offset.y||0)+'px)"':'';
     var children=node.children.length?'<div class="micro-flow-branches">'+node.children.map(function(child){return '<div class="micro-flow-branch">'+simpleTreeNodeHtml(chart,child,depth+1,options)+'</div>';}).join('')+'</div>':'';
@@ -2873,19 +3006,19 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     var label=document.querySelector('[data-simple-tree-zoom-label="'+chartId+'"]');
     if(label)label.textContent=Math.round(simpleTreeZoom[chartId]*100)+'%';
     if(canvas&&/^bench_/.test(chartId))requestAnimationFrame(function(){canvas.scrollLeft=Math.max(0,center*zoom-canvas.clientWidth/2)});
-    setTimeout(function(){if(chartId==='all_combined')alignCombinedSpecies();else drawSimpleFlowLinks(chartId)},50);
+    setTimeout(function(){if(isThreeFlowChart(chartId))alignThreeFlowSpecies(chartId);else drawSimpleFlowLinks(chartId)},50);
   }
-  function alignCombinedSpecies(){
-    var card=document.querySelector('#charts [data-simple-card="all_combined"]');
+  function alignThreeFlowSpecies(chartId){
+    var card=document.querySelector('#charts [data-simple-card="'+chartId+'"]');
     if(!card)return;
     var stage=card.querySelector('[data-simple-tree-stage]');
     var rows=Array.from(card.querySelectorAll('.micro-flow-node.terminal')).map(function(node){return node.closest('.micro-flow-node-row')}).filter(Boolean);
     if(!stage||!rows.length)return;
     rows.forEach(function(row){row.style.position='relative';row.style.top='0px'});
     var bottom=Math.max.apply(null,rows.map(function(row){return row.getBoundingClientRect().bottom}));
-    var zoom=Number(simpleTreeZoom.all_combined)||Number(getComputedStyle(stage).zoom)||1;
+    var zoom=Number(simpleTreeZoom[chartId])||Number(getComputedStyle(stage).zoom)||1;
     rows.forEach(function(row){row.style.top=((bottom-row.getBoundingClientRect().bottom)/zoom).toFixed(1)+'px'});
-    drawSimpleFlowLinks('all_combined');
+    drawSimpleFlowLinks(chartId);
   }
   function fitSimpleTree(chartId,mode){
     var canvas=document.querySelector('[data-simple-tree-canvas="'+chartId+'"]');
@@ -3876,7 +4009,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     var oldCanvas=grid.querySelector('.micro-flow-canvas');
     var oldChart=grid.querySelector('[data-simple-card]');
     var savedView=oldCanvas&&oldChart&&oldChart.dataset.simpleCard===activeChartId?{left:oldCanvas.scrollLeft,top:oldCanvas.scrollTop,pageX:window.scrollX,pageY:window.scrollY}:null;
-    state.simpleCharts=ensureAllCombined((state.simpleCharts&&state.simpleCharts.length?state.simpleCharts:defaultSimpleCharts()).map(normalizeSimpleChart));
+    state.simpleCharts=(state.simpleCharts&&state.simpleCharts.length?state.simpleCharts:makeThreeSimpleCharts(defaultSimpleCharts())).map(normalizeSimpleChart);
     var visibleCharts=state.simpleCharts.filter(function(chart){return benchSection?/^bench_/.test(chart.id):!/^bench_/.test(chart.id)});
     if(!visibleCharts.length){
       activeChartId=null;
@@ -3889,20 +4022,20 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     if(firstBenchView)simpleTreeZoom[active.id]=.64;
     simpleEnsureSelection(active);
     var tabs='<div class="simple-flow-tabs">'+visibleCharts.map(function(chart){
-      return '<span class="simple-flow-tab-wrap"><button type="button" class="simple-flow-tab '+(chart.id===active.id?'active':'')+'" data-action="select-simple-chart" data-chart="'+chart.id+'">'+escapeHtml(chart.title||'Flowchart')+'</button><button type="button" class="simple-flow-delete" data-action="delete-simple-chart" data-chart="'+chart.id+'">&times;</button></span>';
+      return '<span class="simple-flow-tab-wrap"><button type="button" class="simple-flow-tab '+(chart.id===active.id?'active':'')+'" data-action="select-simple-chart" data-chart="'+chart.id+'">'+escapeHtml(chart.title||'Flowchart')+'</button>'+(isThreeFlowChart(chart.id)?'':'<button type="button" class="simple-flow-delete" data-action="delete-simple-chart" data-chart="'+chart.id+'">&times;</button>')+'</span>';
     }).join('')+'</div>';
     var admin='<details class="simple-flow-editor"><summary>Advanced edit</summary><div class="simple-flow-admin"><label>Title<input data-simple-field="title" data-chart="'+active.id+'" value="'+escapeHtml(active.title||'')+'"></label><label>Note<textarea data-simple-field="note" data-chart="'+active.id+'">'+escapeHtml(active.note||'')+'</textarea></label>'+simpleOutlineHtml(active)+'</div></details>';
     var meta=simpleTreeNodeCount(active)+' boxes / '+((active.paths||[]).length)+' branches';
     var tray='<div class="micro-flow-editor-tray"><div class="micro-flow-preview-head"><div class="micro-flow-title-row"><h2>'+escapeHtml(active.title||'Untitled Flowchart')+'</h2>'+(active.note?'<p>'+escapeHtml(active.note)+'</p>':'')+'<div class="micro-flow-meta">'+escapeHtml(meta)+(simpleFlowConnectFrom?' / linking: choose another box':'')+'</div></div><div class="micro-flow-toolbar"><button type="button" class="micro-flow-tool-btn" data-action="zoom-simple-tree" data-chart="'+active.id+'" data-zoom="out">Zoom out</button><span class="micro-flow-zoom-pill" data-simple-tree-zoom-label="'+active.id+'">'+Math.round((simpleTreeZoom[active.id]||.68)*100)+'%</span><button type="button" class="micro-flow-tool-btn" data-action="zoom-simple-tree" data-chart="'+active.id+'" data-zoom="in">Zoom in</button><button type="button" class="micro-flow-tool-btn" data-action="fit-simple-tree" data-chart="'+active.id+'">Fit</button><button type="button" class="micro-flow-tool-btn" data-action="page-fit-simple-tree" data-chart="'+active.id+'">Page fit</button><button type="button" class="micro-flow-tool-btn micro-flow-admin-action" data-action="toggle-simple-hand" data-chart="'+active.id+'" aria-pressed="'+simpleFlowMoveMode+'">✋ Move</button><button type="button" class="micro-flow-tool-btn micro-flow-admin-action" data-action="simple-auto-layout" data-chart="'+active.id+'">Auto arrange</button><button type="button" class="micro-flow-tool-btn micro-flow-admin-action" data-action="simple-root-add-branch" data-chart="'+active.id+'">+ Branch</button><button type="button" class="micro-flow-tool-btn primary" data-action="export-simple-chart" data-chart="'+active.id+'">Export</button></div></div>'+simpleSelectionPanelHtml(active)+'</div>';
     var benchControls=benchSection?'<div class="bench-flow-chart-fields micro-flow-admin-action"><label>Diagram name<input data-action="bench-chart-title" data-chart="'+active.id+'" maxlength="80" value="'+escapeHtml(active.title||'')+'"></label><label>Diagram note<input data-action="bench-chart-note" data-chart="'+active.id+'" value="'+escapeHtml(active.note||'')+'"></label></div>':'';
-    grid.innerHTML='<div class="micro-flow-layout">'+tabs+'<div class="simple-flow-card micro-flow-builder-card '+(benchSection?'bench-flow-card':'')+'" data-simple-card="'+active.id+'" style="--micro-flow-font-family:'+escapeHtml(simpleFontStack(active.font))+'">'+benchControls+tray+simpleChartPreviewHtml(active)+admin+'</div></div>';
+    grid.innerHTML='<div class="micro-flow-layout">'+tabs+'<div class="simple-flow-card micro-flow-builder-card '+(isThreeFlowChart(active.id)?'consolidated-flow-card ':'')+(benchSection?'bench-flow-card':'')+'" data-simple-card="'+active.id+'" style="--micro-flow-font-family:'+escapeHtml(simpleFontStack(active.font))+'">'+benchControls+tray+simpleChartPreviewHtml(active)+admin+'</div></div>';
     if(firstBenchView)requestAnimationFrame(function(){
       var canvas=grid.querySelector('.micro-flow-canvas'),root=grid.querySelector('.micro-flow-node.start');
       if(!canvas||!root)return;
       var area=canvas.getBoundingClientRect(),box=root.getBoundingClientRect();
       canvas.scrollLeft+=box.left+box.width/2-area.left-canvas.clientWidth/2;
     });
-    if(active.id==='all_combined')setTimeout(alignCombinedSpecies,80);
+    if(isThreeFlowChart(active.id))setTimeout(function(){alignThreeFlowSpecies(active.id)},80);
     if(savedView){
       var restoredCanvas=grid.querySelector('.micro-flow-canvas');
       if(restoredCanvas){restoredCanvas.scrollLeft=savedView.left;restoredCanvas.scrollTop=savedView.top;}
@@ -4472,7 +4605,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     if(btn.dataset.action==='delete-simple-chart'){
       if(!isAdmin||!editMode)return;
       state.simpleCharts=(state.simpleCharts||[]).filter(function(chart){return chart.id!==btn.dataset.chart});
-      if(!state.simpleCharts.length)state.simpleCharts=[makeAllCombined([])];
+      if(!state.simpleCharts.length)state.simpleCharts=makeThreeSimpleCharts(defaultSimpleCharts());
       activeChartId=null;
       renderCharts();saveDraft();return;
     }
