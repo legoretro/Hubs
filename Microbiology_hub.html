@@ -137,6 +137,7 @@ body:not(.admin-mode) .body-map-inputs{display:none}
 #charts .consolidated-flow-card .micro-flow-node-row:has(>.micro-flow-node.terminal){margin-top:auto}
 #charts .consolidated-flow-card .micro-flow-node.terminal{border-left-width:2px;border-radius:999px;background:#e7f5c9}
 #charts .consolidated-flow-card .micro-flow-node.link-source{border-radius:9px;background:#f5fff9;border-left-width:2px}
+#charts .consolidated-flow-card .micro-flow-link-path{stroke:#73a98e;stroke-width:1.6;stroke-dasharray:6 5;opacity:.75}
 @media print{#charts .micro-flow-canvas.manual-mode{background:#fff!important}}
 #overview .lab-layout{display:block;min-width:0}
 #overview .lab-menu{display:none}
@@ -1787,7 +1788,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
       if(parent.length<2||parent.join(' > ')===target.key.slice(0,target.key.lastIndexOf(' > ')))return;
       addPath(out,parent);copyStyles(candidate,parent);
       var from=parent.join(' > ');
-      if(from!==target.key&&!out.links.some(function(link){return link.from===from&&link.to===target.key}))out.links.push({id:uid('merged_link'),from:from,to:target.key,label:'Same organism',fromPort:'auto',toPort:'auto'});
+      if(from!==target.key&&!out.links.some(function(link){return link.from===from&&link.to===target.key}))out.links.push({id:uid('merged_link'),from:from,to:target.key,label:'',fromPort:'auto',toPort:'auto'});
     });
     if(genericAnaerobes){
       addPath(charts.flow_gram_positive,[roots.flow_gram_positive,'Anaerobic workup','Gram-positive anaerobic organisms — add species']);
