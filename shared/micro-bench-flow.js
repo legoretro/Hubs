@@ -177,7 +177,31 @@ function renderFlowDiagramTabs(){
   document.getElementById('flowDuplicateDiagram').disabled=Object.keys(diagrams).length>=10;
   document.getElementById('flowDiagramCount').textContent=Object.keys(diagrams).length+' / 10';
 }
-function exportAllFlowcharts(){exportFlowchart();}
+function exportAllFlowcharts(){
+  const diagrams=getFlowDiagrams(),ids=Object.keys(diagrams);
+  if(ids.length<2){exportFlowchart();return;}
+  const host=document.createElement('div');host.id='benchPrintPages';host.className='bench-print-pages';
+  host.innerHTML=ids.map(function(id){
+    const data=normalizeFlowchartData(diagrams[id].data);
+    return '<article class="bench-print-page"><h2>'+escText(diagrams[id].name)+'</h2><div class="bench-print-chart"><svg class="flow-link-layer" aria-hidden="true"></svg><div class="flow-tree">'+renderFlowGraph(data)+'</div>'+flowConnectionMarkers(data)+'</div></article>';
+  }).join('');
+  document.getElementById('benchWorkflow').appendChild(host);
+  host.querySelectorAll('.bench-print-chart').forEach(function(chart){
+    layoutBloodBankFlow(chart,{print:true});
+    const stage=chart.querySelector('.flow-tree');
+    const width=parseFloat(stage.style.width)||stage.scrollWidth||1;
+    const height=parseFloat(stage.style.height)||stage.scrollHeight||1;
+    const zoom=Math.max(.04,Math.min(1,980/width,650/height));
+    stage.style.zoom=String(zoom);
+    chart.style.setProperty('--bench-page-zoom',String(zoom));
+    chart.style.width=Math.ceil(width*zoom)+'px';chart.style.height=Math.ceil(height*zoom)+'px';
+    routeBloodBankFlow(chart);
+  });
+  document.body.classList.add('bench-printing','bench-printing-all');
+  window.print();
+  setTimeout(clearBenchPrint,1200);
+}
+function clearBenchPrint(){document.body.classList.remove('bench-printing','bench-printing-all');const pages=document.getElementById('benchPrintPages');if(pages)pages.remove();}
 function openFlowExportDetails(){exportFlowchart();}
 function flowchartHistorySnapshot(data) {
   return JSON.stringify(normalizeFlowchartData(data || getFlowchartData()));
@@ -533,9 +557,9 @@ function exportFlowchart(){
   }
   document.body.classList.add('bench-printing');
   window.print();
-  setTimeout(function(){document.body.classList.remove('bench-printing');},1200);
+  setTimeout(clearBenchPrint,1200);
 }
-window.addEventListener('afterprint',function(){document.body.classList.remove('bench-printing');});
+window.addEventListener('afterprint',clearBenchPrint);
 function flowOptionHtml(values, labels, selected) {
   return values.map(function(value, index) {
     return '<option value="' + escAttr(value) + '"' + (value === selected ? ' selected' : '') + '>' + escText(labels[index] || value) + '</option>';
