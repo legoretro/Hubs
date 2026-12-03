@@ -1009,7 +1009,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     var treeEdges={};
     Object.keys(chart.treeEdges||{}).forEach(function(key){
       var edge=chart.treeEdges[key]||{};
-      treeEdges[key]={label:String(edge.label||''),fromPort:String(edge.fromPort||'auto'),toPort:String(edge.toPort||'auto')};
+      treeEdges[key]={label:String(edge.label||''),fromPort:String(edge.fromPort||'auto'),toPort:String(edge.toPort||'auto'),hidden:!!edge.hidden};
     });
     var nodeOffsets={};
     Object.keys(chart.nodeOffsets||{}).forEach(function(key){
@@ -3749,8 +3749,8 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
       (node.children||[]).forEach(function(child){
         var childKey=simplePathKey(child.pathParts);
         var toEl=simpleNodeElementByPath(graph,childKey);
-        if(fromEl&&toEl){
-          var edge=(chart.treeEdges&&chart.treeEdges[childKey])||{};
+        var edge=(chart.treeEdges&&chart.treeEdges[childKey])||{};
+        if(fromEl&&toEl&&!edge.hidden){
           var fromPort=edge.fromPort&&edge.fromPort!=='auto'?edge.fromPort:'bottom';
           var toPort=edge.toPort&&edge.toPort!=='auto'?edge.toPort:'top';
           var start=simplePortPoint(fromEl.getBoundingClientRect(),graphRect,fromPort);
@@ -3762,7 +3762,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
           paths.push('<path class="micro-flow-tree-path'+(selected?' selected':'')+'" d="'+d+'"/>');
           if(edge.label){
             var labelKey=edge.label.trim().toLowerCase();
-            var shared=(node.children||[]).filter(function(sibling){var siblingEdge=(chart.treeEdges&&chart.treeEdges[simplePathKey(sibling.pathParts)])||{};return String(siblingEdge.label||'').trim().toLowerCase()===labelKey&&(!siblingEdge.fromPort||siblingEdge.fromPort==='auto')&&(!siblingEdge.toPort||siblingEdge.toPort==='auto')}).length>1;
+            var shared=(node.children||[]).filter(function(sibling){var siblingEdge=(chart.treeEdges&&chart.treeEdges[simplePathKey(sibling.pathParts)])||{};return !siblingEdge.hidden&&String(siblingEdge.label||'').trim().toLowerCase()===labelKey&&(!siblingEdge.fromPort||siblingEdge.fromPort==='auto')&&(!siblingEdge.toPort||siblingEdge.toPort==='auto')}).length>1;
             if(!shared||!sharedLabels[labelKey]){
               var labelPoint=shared?{x:start.x,y:start.y+13}:points[Math.floor(points.length/2)];
               paths.push('<text class="micro-flow-link-label" x="'+labelPoint.x.toFixed(1)+'" y="'+(labelPoint.y-5).toFixed(1)+'" text-anchor="middle">'+escapeHtml(edge.label)+'</text>');
@@ -4021,13 +4021,14 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
           var edge=(chart.treeEdges&&chart.treeEdges[childKey])||{};
           var treePorts=['auto','top','left','bottom','right'];
           var treePortLabels=['Automatic','1 · Top','2 · Left','3 · Bottom','4 · Right'];
-          var matchingLabel=parent&&edge.label?(parent.node.children||[]).filter(function(sibling){var other=(chart.treeEdges&&chart.treeEdges[simplePathKey(sibling.pathParts)])||{};return String(other.label||'').trim().toLowerCase()===String(edge.label).trim().toLowerCase()}).length:0;
+          var matchingLabel=parent&&edge.label?(parent.node.children||[]).filter(function(sibling){var other=(chart.treeEdges&&chart.treeEdges[simplePathKey(sibling.pathParts)])||{};return !other.hidden&&String(other.label||'').trim().toLowerCase()===String(edge.label).trim().toLowerCase()}).length:0;
           return '<div class="micro-flow-selection-panel">'+
             '<div class="micro-flow-selected-title">Current selected<strong>Line: '+escapeHtml(parent?parent.node.label:'Box')+' -> '+escapeHtml(child.node.label)+'</strong></div>'+
             '<label class="micro-flow-control micro-flow-link-control">Label<input class="micro-flow-select" data-action="simple-link-label" data-chart="'+chart.id+'" data-link="'+escapeHtml(simpleFlowSelectedLinkId)+'" value="'+escapeHtml(edge.label||'')+'" placeholder="Yes / No / test"></label>'+
             '<label class="micro-flow-control micro-flow-link-control">Leaves from<select class="micro-flow-select" data-action="simple-link-from-port" data-chart="'+chart.id+'" data-link="'+escapeHtml(simpleFlowSelectedLinkId)+'">'+simpleOptionHtml(treePorts,treePortLabels,edge.fromPort||'auto')+'</select></label>'+
             '<label class="micro-flow-control micro-flow-link-control">Enters at<select class="micro-flow-select" data-action="simple-link-to-port" data-chart="'+chart.id+'" data-link="'+escapeHtml(simpleFlowSelectedLinkId)+'">'+simpleOptionHtml(treePorts,treePortLabels,edge.toPort||'auto')+'</select></label>'+
             '<div class="micro-flow-action-group"><button type="button" class="micro-flow-tool-btn" data-action="simple-insert-tree-box" data-chart="'+chart.id+'" data-path-key="'+escapeHtml(childKey)+'">Insert box here</button>'+
+            '<button type="button" class="micro-flow-tool-btn danger" data-action="simple-hide-tree-line" data-chart="'+chart.id+'" data-path-key="'+escapeHtml(childKey)+'">Delete line</button>'+
             (parent&&parent.node.children.length>1?'<button type="button" class="micro-flow-tool-btn" data-action="simple-reverse-branches" data-chart="'+chart.id+'" data-path-key="'+escapeHtml(parentKey)+'">Reverse branches</button>':'')+
             (matchingLabel>1?'<button type="button" class="micro-flow-tool-btn" data-action="simple-fork-lines" data-chart="'+chart.id+'" data-path-key="'+escapeHtml(parentKey)+'" data-label="'+escapeHtml(edge.label)+'">Fork matching '+escapeHtml(edge.label)+' lines</button>':'')+
             '<button type="button" class="micro-flow-tool-btn" data-action="simple-clear-selection" data-chart="'+chart.id+'">Cancel</button><button type="button" class="micro-flow-tool-btn" data-action="simple-undo-chart" data-chart="'+chart.id+'" '+(history.undo.length?'':'disabled')+'>Undo</button><button type="button" class="micro-flow-tool-btn" data-action="simple-redo-chart" data-chart="'+chart.id+'" '+(history.redo.length?'':'disabled')+'>Redo</button></div></div>';
@@ -4056,6 +4057,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     var selected=simpleNodeByPathKey(chart,simpleFlowSelectedPathKey)||simpleFlattenTree(chart)[0];
     if(!selected)return '<div class="micro-flow-selection-panel"></div>';
     var pathKey=selected.pathKey;
+    var incomingEdge=chart.treeEdges&&chart.treeEdges[pathKey];
     var parsed=parseFlowToken(selected.node.label,!selected.node.children.length);
     var isTerminal=!selected.node.children.length&&!(chart.links||[]).some(function(link){return link.from===pathKey});
     var style=simpleNodeStyle(chart,pathKey);
@@ -4081,6 +4083,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
       '<label class="micro-flow-control">Note<select class="micro-flow-select" data-action="simple-node-note-color" data-chart="'+chart.id+'" data-path-key="'+escapeHtml(pathKey)+'">'+simpleOptionHtml(SIMPLE_NOTE_COLORS,SIMPLE_NOTE_COLOR_NAMES,normalizeSimpleNoteColor(note.color))+'</select></label>'+
       '<div class="micro-flow-control micro-flow-image-control"><span>Images</span><div class="micro-flow-selected-images">'+selectedImageUpload('media','Agar','agar')+selectedImageUpload('gram','Gram stain','gram')+'</div>'+(imageRecord.media?'<button type="button" class="micro-flow-tool-btn" data-action="simple-remove-image" data-chart="'+chart.id+'" data-path-key="'+escapeHtml(pathKey)+'" data-image-field="media">Remove Agar</button>':'')+(imageRecord.gram?'<button type="button" class="micro-flow-tool-btn" data-action="simple-remove-image" data-chart="'+chart.id+'" data-path-key="'+escapeHtml(pathKey)+'" data-image-field="gram">Remove Gram stain</button>':'')+'</div>'+
       '<div class="micro-flow-action-group">'+
+        (selected.depth>0&&incomingEdge&&incomingEdge.hidden?'<button type="button" class="micro-flow-tool-btn" data-action="simple-restore-tree-line" data-chart="'+chart.id+'" data-path-key="'+escapeHtml(pathKey)+'">Restore parent line</button>':'')+
         '<button type="button" class="micro-flow-tool-btn primary" data-action="simple-tree-add-child" data-chart="'+chart.id+'" data-path-key="'+escapeHtml(pathKey)+'">+</button>'+
         (selected.depth>0?'<button type="button" class="micro-flow-tool-btn" data-action="simple-insert-tree-box" data-chart="'+chart.id+'" data-path-key="'+escapeHtml(pathKey)+'">Insert before</button>':'')+
         '<button type="button" class="micro-flow-tool-btn" data-action="simple-insert-after" data-chart="'+chart.id+'" data-path-key="'+escapeHtml(pathKey)+'">Insert after</button>'+
@@ -4605,6 +4608,22 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
       if(linkChart){
         simpleRememberBefore(linkChart);
         simpleDeleteLink(linkChart,btn.dataset.link);
+        renderCharts();saveDraft();
+      }
+      return;
+    }
+    if(btn.dataset.action==='simple-hide-tree-line'||btn.dataset.action==='simple-restore-tree-line'){
+      if(!isAdmin||!editMode)return;
+      var treeLineChart=simpleChartById(btn.dataset.chart);
+      var treeLineNode=treeLineChart&&simpleNodeByPathKey(treeLineChart,btn.dataset.pathKey);
+      if(treeLineNode&&treeLineNode.depth>0){
+        simpleRememberBefore(treeLineChart);
+        treeLineChart.treeEdges=treeLineChart.treeEdges||{};
+        var treeLineEdge=treeLineChart.treeEdges[btn.dataset.pathKey]||{label:'',fromPort:'auto',toPort:'auto'};
+        treeLineEdge.hidden=btn.dataset.action==='simple-hide-tree-line';
+        treeLineChart.treeEdges[btn.dataset.pathKey]=treeLineEdge;
+        simpleFlowSelectedLinkId=null;
+        simpleFlowSelectedPathKey=btn.dataset.pathKey;
         renderCharts();saveDraft();
       }
       return;
