@@ -174,6 +174,7 @@ body:not(.admin-mode) .body-map-inputs{display:none}
 @media print{body.micro-simple-image-printing #printArea{height:auto!important;max-height:none!important;overflow:visible!important}body.micro-simple-image-printing #printArea .micro-flow-image-page{width:10.54in!important;height:7.64in!important;break-after:page;page-break-after:always}body.micro-simple-image-printing #printArea .micro-flow-image-page:last-child{break-after:auto!important;page-break-after:auto!important}}
 #charts .consolidated-flow-card .micro-flow-node.link-source{border-radius:9px;background:#f5fff9;border-left-width:2px}
 #charts .consolidated-flow-card .micro-flow-link-path{stroke:#73a98e;stroke-width:1.6;stroke-dasharray:6 5;opacity:.75}
+#charts .consolidated-flow-card .micro-flow-link-path,.micro-flow-export-wrap .micro-flow-link-path{stroke:#579d83;stroke-width:2;stroke-dasharray:none;opacity:.9}
 @media print{#charts .micro-flow-canvas.manual-mode{background:#fff!important}}
 #overview .lab-layout{display:block;min-width:0}
 #overview .lab-menu{display:none}
@@ -1029,7 +1030,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
       if(text||open)nodeNotes[key]={text:text,color:color,open:open||!!text};
     });
     var links=Array.isArray(chart.links)?chart.links.map(function(link){
-      return {id:link.id||uid('link'),from:String(link.from||''),to:String(link.to||''),label:String(link.label==null?'Link':link.label),fromPort:String(link.fromPort||'auto'),toPort:String(link.toPort||'auto')};
+      return {id:link.id||uid('link'),from:String(link.from||''),to:String(link.to||''),label:String(link.label==null||String(link.label).trim()==='Link'?'':link.label),fromPort:String(link.fromPort||'auto'),toPort:String(link.toPort||'auto')};
     }).filter(function(link){return link.from&&link.to&&link.from!==link.to}):[];
     var treeEdges={};
     Object.keys(chart.treeEdges||{}).forEach(function(key){
@@ -3695,7 +3696,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     if(!chart||!fromKey||!toKey||fromKey===toKey)return;
     chart.links=chart.links||[];
     if(chart.links.some(function(link){return link.from===fromKey&&link.to===toKey}))return;
-    chart.links.push({id:uid('link'),from:fromKey,to:toKey,label:'Link',fromPort:'auto',toPort:'auto'});
+    chart.links.push({id:uid('link'),from:fromKey,to:toKey,label:'',fromPort:'auto',toPort:'auto'});
     simpleFlowSelectedLinkId=chart.links[chart.links.length-1].id;
     simpleFlowSelectedPathKey=null;
   }
@@ -3758,6 +3759,44 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     points.push(b,end);
     return points.filter(function(point,index){return index===0||point.x!==points[index-1].x||point.y!==points[index-1].y});
   }
+  function simpleBestLinkRoute(fromRect,toRect,graphRect,fromSetting,toSetting,obstacles,width,height){
+    var fromPorts=fromSetting&&fromSetting!=='auto'?[fromSetting]:['top','right','bottom','left'];
+    var toPorts=toSetting&&toSetting!=='auto'?[toSetting]:['top','right','bottom','left'];
+    var bounds=obstacles.reduce(function(box,rect){
+      box.left=Math.min(box.left,rect.left);box.right=Math.max(box.right,rect.right);
+      box.top=Math.min(box.top,rect.top);box.bottom=Math.max(box.bottom,rect.bottom);
+      return box;
+    },{left:width,right:0,top:height,bottom:0});
+    var best=null,bestScore=Infinity;
+    function compact(points){return points.filter(function(point,index){return !index||point.x!==points[index-1].x||point.y!==points[index-1].y})}
+    function score(points){
+      var total=(points.length-2)*10;
+      for(var i=1;i<points.length;i++){
+        var a=points[i-1],b=points[i];
+        total+=Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
+        obstacles.forEach(function(rect){
+          var margin=5,left=rect.left-margin,right=rect.right+margin,top=rect.top-margin,bottom=rect.bottom+margin;
+          if(a.x===b.x&&a.x>left&&a.x<right&&Math.max(a.y,b.y)>top&&Math.min(a.y,b.y)<bottom)total+=4000;
+          else if(a.y===b.y&&a.y>top&&a.y<bottom&&Math.max(a.x,b.x)>left&&Math.min(a.x,b.x)<right)total+=4000;
+        });
+      }
+      return total;
+    }
+    function consider(points){points=compact(points);var value=score(points);if(value<bestScore){bestScore=value;best=points}}
+    fromPorts.forEach(function(fromPort){toPorts.forEach(function(toPort){
+      var start=simplePortPoint(fromRect,graphRect,fromPort),end=simplePortPoint(toRect,graphRect,toPort);
+      var outward={top:[0,-1],right:[1,0],bottom:[0,1],left:[-1,0]};
+      var av=outward[fromPort],bv=outward[toPort],gap=18;
+      var a={x:start.x+av[0]*gap,y:start.y+av[1]*gap};
+      var b={x:end.x+bv[0]*gap,y:end.y+bv[1]*gap};
+      consider(simpleOrthogonalPoints(start,end,fromPort,toPort));
+      var xLanes=[a.x,b.x,(a.x+b.x)/2,Math.max(3,bounds.left-12),Math.min(width-3,bounds.right+12),fromRect.left-graphRect.left-12,fromRect.right-graphRect.left+12,toRect.left-graphRect.left-12,toRect.right-graphRect.left+12];
+      var yLanes=[a.y,b.y,(a.y+b.y)/2,Math.max(3,bounds.top-12),Math.min(height-3,bounds.bottom+12),fromRect.top-graphRect.top-12,fromRect.bottom-graphRect.top+12,toRect.top-graphRect.top-12,toRect.bottom-graphRect.top+12];
+      xLanes.forEach(function(x){if(x>=0&&x<=width)consider([start,a,{x:x,y:a.y},{x:x,y:b.y},b,end])});
+      yLanes.forEach(function(y){if(y>=0&&y<=height)consider([start,a,{x:a.x,y:y},{x:b.x,y:y},b,end])});
+    })});
+    return best||simpleOrthogonalPoints(simplePortPoint(fromRect,graphRect,'bottom'),simplePortPoint(toRect,graphRect,'top'),'bottom','top');
+  }
   function drawSimpleFlowLinksIn(scope,chart){
     chart=normalizeSimpleChart(chart||{},0);
     var graph=(scope||document).querySelector('[data-simple-flow-graph="'+chart.id+'"],[data-simple-export-chart="'+chart.id+'"]');
@@ -3805,15 +3844,17 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
       });
     }
     simpleTree(chart).forEach(drawTreeEdges);
+    var obstacles=Array.from(graph.querySelectorAll('.micro-flow-node,.micro-flow-note-card,.micro-flow-organism-image-card')).map(function(el){
+      var rect=el.getBoundingClientRect();
+      return {element:el,left:rect.left-graphRect.left,right:rect.right-graphRect.left,top:rect.top-graphRect.top,bottom:rect.bottom-graphRect.top};
+    });
     (chart.links||[]).forEach(function(link){
       var fromEl=simpleNodeElementByPath(graph,link.from);
       var toEl=simpleNodeElementByPath(graph,link.to);
       if(!fromEl||!toEl)return;
       var a=fromEl.getBoundingClientRect(),b=toEl.getBoundingClientRect();
-      var auto=simpleAutoPorts(a,b);
-      var fromPort=link.fromPort==='auto'?auto[0]:link.fromPort;
-      var toPort=link.toPort==='auto'?auto[1]:link.toPort;
-      var points=simpleOrthogonalPoints(simplePortPoint(a,graphRect,fromPort),simplePortPoint(b,graphRect,toPort),fromPort,toPort);
+      var blockers=obstacles.filter(function(box){return box.element!==fromEl&&box.element!==toEl});
+      var points=simpleBestLinkRoute(a,b,graphRect,link.fromPort||'auto',link.toPort||'auto',blockers,width,height);
       var d=points.map(function(point,index){return (index?' L ':'M ')+point.x.toFixed(1)+' '+point.y.toFixed(1)}).join('');
       var selected=(scope===document||!scope)&&simpleFlowSelectedLinkId===link.id;
       paths.push('<path class="micro-flow-link-path '+(selected?'selected':'')+'" d="'+d+'"/>');
