@@ -438,9 +438,9 @@ body.admin-mode #resources .micro-resource-grid{display:none}
 <script src="shared/bloodbank-flow.js"></script>
 <script src="shared/micro-bench-flow.js?v=20261202b"></script>
 <script>
-const SUPABASE_URL='https://fjrdlasmdhqjqqlvuxwj.supabase.co';
-const SUPABASE_KEY='sb_publishable_UnXRXK6It0PKVmZmixYZeg_WDx9frO2';
-const TABLE_NAME='mls_blood_bank';
+const SUPABASE_URL='https://rbdvjwipedbxfbedjgoa.supabase.co';
+const SUPABASE_KEY='sb_publishable_e3UiqUFcxxlaNxodRzNkiA_MK15dTr5';
+const TABLE_NAME='microbiology_hub_docs';
 const MICRO_ROW_ID='microbiology_hub';
 const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c675';
 (function(){
@@ -2019,12 +2019,13 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     try{
       var raw=localStorage.getItem(STORAGE_KEY),backup=raw&&JSON.parse(raw);
       if(!backup||!backup.data||(!remoteUnavailable&&!(safeDoc&&safeDoc.missingRemote)&&Number(backup.data.updatedAt||0)<=Number(state.updatedAt||0)))return;
-      if(!remoteUnavailable&&safeDoc&&backup.version!==null&&backup.version!==safeDoc.version){
-        showToast('A newer online version exists. Local backup kept for review.',true);
-        return;
-      }
+      var newerLocal=Number(backup.data.updatedAt||0)>Number(state.updatedAt||0);
       state=mergeState(backup.data);renderAll();
-      showToast('Unsynced edits restored from this device.',true);
+      if(newerLocal&&safeDoc&&backup.version!==null&&backup.version!==safeDoc.version){
+        showToast('Newer edits from this device restored. Save in Admin to sync them.',true);
+      }else{
+        showToast('Unsynced edits restored from this device.',true);
+      }
     }catch(e){console.warn('Microbiology local restore failed:',e)}
   }
   function touchState(){state.updatedAt=Date.now();if(remoteLoadPending)localEditsDuringLoad=true}
@@ -2146,9 +2147,15 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
 	    state=defaultState();
 	    renderAll();
 	    try{
-	      safeDoc=createSafeSupabaseDoc({url:SUPABASE_URL,key:SUPABASE_KEY,table:TABLE_NAME,id:MICRO_ROW_ID,defaultData:defaultState,normalize:mergeState,getLocal:function(){return state},setLocal:function(data,meta){if(meta&&meta.source==='load'&&localEditsDuringLoad)return;state=data;renderAll()},toast:showToast,onConflict:function(info){console.warn('Microbiology save conflict:',info.paths)}});
+	      safeDoc=createSafeSupabaseDoc({url:SUPABASE_URL,key:SUPABASE_KEY,table:TABLE_NAME,id:MICRO_ROW_ID,saveRpc:'microbiology_safe_save_doc',preserveLocalOnMissing:true,defaultData:defaultState,normalize:mergeState,getLocal:function(){return state},setLocal:function(data,meta){if(meta&&meta.source==='load'&&localEditsDuringLoad)return;state=data;renderAll()},toast:showToast,onConflict:function(info){console.warn('Microbiology save conflict:',info.paths)}});
 	      await safeDoc.load();
 	      remoteOnlineAvailable=true;
+	      Object.keys(imageBackup).forEach(function(id){
+	        var item=imageBackup[id],chart=(safeDoc.baseData.simpleCharts||[]).find(function(entry){return entry.id===item.chartId});
+	        var path=chart&&(chart.paths||[]).find(function(entry){return parseFlowToken(simplePathParts(entry).slice(-1)[0]||'',true).label.toLowerCase()===item.label});
+	        if(!path)return;
+	        ['media','gram'].forEach(function(field){if(item[field]&&item[field].src)confirmOrganismImageOnline(item.chartId,path,field,item[field].src)});
+	      });
 	      restoreLocalDraft();
 	      safeDoc.subscribe();
 	    }catch(e){console.warn('remote load failed',e);remoteOnlineAvailable=false;restoreLocalDraft(true)}
