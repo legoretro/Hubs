@@ -222,11 +222,15 @@ function fitBenchPrintChart(chart,data){
   const pad=36,minX=Math.min(...boxes.map(b=>b.x)),minY=Math.min(...boxes.map(b=>b.y));
   const maxX=Math.max(...boxes.map(b=>b.x+b.w)),maxY=Math.max(...boxes.map(b=>b.y+b.h));
   const width=maxX-minX+pad*2,baseHeight=maxY-minY+pad*2;
-  const widthZoom=Math.min(1.25,990/width);
-  const stretch=Math.max(1,Math.min(2.7,685/(baseHeight*widthZoom)*.9));
+  const panel=chart.closest('.bench-print-panel');
+  const grid=chart.closest('.bench-print-grid');
+  const availableWidth=grid?Math.max(1,(grid.clientWidth-18)/4-8):Math.max(1,panel.clientWidth-8);
+  const availableHeight=grid?Math.max(1,(grid.clientHeight-6)/2-8):Math.max(1,panel.clientHeight-8);
+  const widthZoom=Math.min(1.25,availableWidth/width);
+  const stretch=Math.max(1,Math.min(2.7,availableHeight/(baseHeight*widthZoom)*.9));
   boxes.forEach(function(b){b.el.style.left=(b.x-minX+pad)+'px';b.el.style.top=((b.y-minY)*stretch+pad)+'px';});
   const height=(maxY-minY)*stretch+pad*2;
-  const zoom=Math.max(FLOW_EXPORT_MIN_ZOOM,Math.min(1.25,990/width,685/height));
+  const zoom=Math.max(FLOW_EXPORT_MIN_ZOOM,Math.min(1.25,availableWidth/width,availableHeight/height));
   stage.style.width=width+'px';stage.style.height=height+'px';stage.style.zoom=String(zoom);
   chart.style.setProperty('--bench-page-zoom',String(zoom));
   chart.style.width=Math.ceil(width*zoom)+'px';chart.style.height=Math.ceil(height*zoom)+'px';
@@ -235,18 +239,27 @@ function fitBenchPrintChart(chart,data){
 function printBenchDiagrams(ids){
   clearBenchPrint();
   const diagrams=getFlowDiagrams();
-  const pages=benchExportPages(ids,diagrams);
+  const sheets=[];
+  ids.forEach(function(id){
+    const charts=benchExportPages([id],diagrams);
+    if(id==='main'&&charts.length>1)sheets.push({title:'Bench Workflow',charts:charts});
+    else charts.forEach(function(chart){sheets.push({title:chart.title,charts:[chart]});});
+  });
   const host=document.createElement('div');host.id='benchPrintPages';host.className='bench-print-pages bench-print-preparing';
   const wasAdmin=isAdmin,wasSelected=flowSelectedNodeId,wasLink=flowSelectedLink;
   isAdmin=false;flowSelectedNodeId=null;flowSelectedLink=null;
-  host.innerHTML=pages.map(function(page){
-    const data=page.data;
-    return '<article class="bench-print-page"><h1>'+escText(page.title)+'</h1><div class="bench-print-area"><div class="bench-print-chart flow-export-wrap" data-arrow-color="'+data.arrowColor+'"><svg class="flow-link-layer" aria-hidden="true"></svg><div class="flow-tree">'+renderFlowGraph(data)+'</div>'+flowConnectionMarkers(data)+'</div></div></article>';
+  host.innerHTML=sheets.map(function(sheet){
+    return '<article class="bench-print-page"><h1>'+escText(sheet.title)+'</h1><div class="bench-print-area'+(sheet.charts.length>1?' bench-print-grid':'')+'">'+sheet.charts.map(function(chart){
+      const data=chart.data;
+      return '<div class="bench-print-panel"><div class="bench-print-chart flow-export-wrap" data-arrow-color="'+data.arrowColor+'"><svg class="flow-link-layer" aria-hidden="true"></svg><div class="flow-tree">'+renderFlowGraph(data)+'</div>'+flowConnectionMarkers(data)+'</div></div>';
+    }).join('')+'</div></article>';
   }).join('');
   isAdmin=wasAdmin;flowSelectedNodeId=wasSelected;flowSelectedLink=wasLink;
   document.getElementById('benchWorkflow').appendChild(host);
-  host.querySelectorAll('.bench-print-chart').forEach(function(chart,index){
-    fitBenchPrintChart(chart,pages[index].data);
+  host.querySelectorAll('.bench-print-page').forEach(function(page,index){
+    page.querySelectorAll('.bench-print-chart').forEach(function(chart,chartIndex){
+      fitBenchPrintChart(chart,sheets[index].charts[chartIndex].data);
+    });
   });
   host.classList.remove('bench-print-preparing');
   document.body.classList.add('bench-printing','bench-printing-all');
