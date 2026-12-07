@@ -205,11 +205,41 @@ function fitBenchPrintChart(chart,data){
   chart.style.width=Math.ceil(width*zoom)+'px';chart.style.height=Math.ceil(height*zoom)+'px';
   routeBloodBankFlow(chart);
 }
+function copyVisibleBenchChart(target){
+  const source=document.getElementById('flowchartPreview');
+  if(!source||!source.querySelector('.flow-link-layer')||!source.querySelector('[data-flow-node-id]'))return false;
+  const sourceRect=source.getBoundingClientRect();
+  const parts=Array.from(source.querySelectorAll('.flow-node,.flow-note-card'));
+  const pad=40;
+  const minX=Math.min(...parts.map(el=>el.getBoundingClientRect().left-sourceRect.left))-pad;
+  const minY=Math.min(...parts.map(el=>el.getBoundingClientRect().top-sourceRect.top))-pad;
+  const maxX=Math.max(...parts.map(el=>el.getBoundingClientRect().right-sourceRect.left))+pad;
+  const maxY=Math.max(...parts.map(el=>el.getBoundingClientRect().bottom-sourceRect.top))+pad;
+  const width=maxX-minX,height=maxY-minY;
+  const panel=target.closest('.bench-print-panel');
+  const scale=Math.min(1.5,(panel.clientWidth-8)/width,(panel.clientHeight-8)/height);
+  const copy=source.cloneNode(true);
+  copy.removeAttribute('id');copy.classList.add('flow-print-copy');
+  copy.querySelectorAll('.selected,.connect-target').forEach(function(el){el.classList.remove('selected','connect-target');});
+  copy.querySelectorAll('.flow-node-tools,.flow-snap-guide,svg path[stroke="#ffcf00"]').forEach(function(el){el.remove();});
+  const ids={};
+  copy.querySelectorAll('[id]').forEach(function(el){const old=el.id;ids[old]=old+'-bench-print';el.id=ids[old];});
+  copy.querySelectorAll('[marker-end]').forEach(function(el){
+    const old=el.getAttribute('marker-end');
+    Object.keys(ids).forEach(function(id){if(old==='url(#'+id+')')el.setAttribute('marker-end','url(#'+ids[id]+')');});
+  });
+  copy.style.width=source.offsetWidth+'px';copy.style.height=source.offsetHeight+'px';
+  copy.style.transform='translate('+(-minX*scale)+'px,'+(-minY*scale)+'px) scale('+scale+')';
+  target.classList.add('flow-print-clone');
+  target.style.width=Math.ceil(width*scale)+'px';target.style.height=Math.ceil(height*scale)+'px';
+  target.replaceChildren(copy);
+  return true;
+}
 function printBenchDiagrams(ids){
   clearBenchPrint();
   const diagrams=getFlowDiagrams();
   const sheets=ids.map(function(id){
-    return {title:id==='main'?'Bench Workflow':diagrams[id].name,data:normalizeFlowchartData(diagrams[id].data)};
+    return {id:id,title:id==='main'?'Bench Workflow':diagrams[id].name,data:normalizeFlowchartData(diagrams[id].data)};
   });
   const host=document.createElement('div');host.id='benchPrintPages';host.className='bench-print-pages bench-print-preparing';
   const wasAdmin=isAdmin,wasSelected=flowSelectedNodeId,wasLink=flowSelectedLink;
@@ -221,7 +251,7 @@ function printBenchDiagrams(ids){
   isAdmin=wasAdmin;flowSelectedNodeId=wasSelected;flowSelectedLink=wasLink;
   document.getElementById('benchWorkflow').appendChild(host);
   host.querySelectorAll('.bench-print-chart').forEach(function(chart,index){
-    fitBenchPrintChart(chart,sheets[index].data);
+    if(sheets[index].id!==activeFlowDiagramId||!copyVisibleBenchChart(chart))fitBenchPrintChart(chart,sheets[index].data);
   });
   host.classList.remove('bench-print-preparing');
   document.body.classList.add('bench-printing','bench-printing-all');
