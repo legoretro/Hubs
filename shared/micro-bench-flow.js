@@ -181,6 +181,36 @@ function exportAllFlowcharts(){
   const diagrams=getFlowDiagrams(),ids=Object.keys(diagrams);
   printBenchDiagrams(ids);
 }
+function benchExportPages(ids,diagrams){
+  const pages=[];
+  ids.forEach(function(id){
+    const diagram=diagrams[id],data=normalizeFlowchartData(diagram.data);
+    const root=data.nodes[data.rootId];
+    const branches=root&&root.branches||[];
+    if(id!=='main'||branches.length<5){pages.push({title:id==='main'?'Bench Workflow':diagram.name,data:data});return;}
+    branches.slice().sort(function(a,b){
+      const x=id=>Number(data.positions&&data.positions[id]&&data.positions[id].x);
+      return x(a.to)-x(b.to);
+    }).forEach(function(branch){
+      const included=new Set([data.rootId]),todo=[branch.to];
+      while(todo.length){
+        const nodeId=todo.pop(),node=data.nodes[nodeId];
+        if(!node||included.has(nodeId))continue;
+        included.add(nodeId);
+        (node.branches||[]).forEach(function(next){todo.push(next.to);});
+      }
+      const nodes={};
+      included.forEach(function(nodeId){
+        const node=data.nodes[nodeId];
+        nodes[nodeId]=Object.assign({},node,{branches:(node.branches||[]).filter(function(next){
+          return included.has(next.to)&&(nodeId!==data.rootId||next===branch);
+        })});
+      });
+      pages.push({title:'Bench Workflow — '+(data.nodes[branch.to].text||'Bench').replace(/\s+/g,' ').trim(),data:Object.assign({},data,{nodes:nodes,positions:{},positionsLocked:false,manualPositions:false})});
+    });
+  });
+  return pages;
+}
 function fitBenchPrintChart(chart,data){
   layoutBloodBankFlow(chart,{print:true,positions:data.positions,locked:data.positionsLocked,manual:data.manualPositions});
   const stage=chart.querySelector('.flow-tree');
@@ -205,15 +235,18 @@ function fitBenchPrintChart(chart,data){
 function printBenchDiagrams(ids){
   clearBenchPrint();
   const diagrams=getFlowDiagrams();
+  const pages=benchExportPages(ids,diagrams);
   const host=document.createElement('div');host.id='benchPrintPages';host.className='bench-print-pages bench-print-preparing';
-  host.innerHTML=ids.map(function(id){
-    const data=normalizeFlowchartData(diagrams[id].data);
-    const title=id==='main'?'Bench Workflow':diagrams[id].name;
-    return '<article class="bench-print-page"><h1>'+escText(title)+'</h1><div class="bench-print-area"><div class="bench-print-chart flow-export-wrap" data-arrow-color="'+data.arrowColor+'"><svg class="flow-link-layer" aria-hidden="true"></svg><div class="flow-tree">'+renderFlowGraph(data)+'</div>'+flowConnectionMarkers(data)+'</div></div></article>';
+  const wasAdmin=isAdmin,wasSelected=flowSelectedNodeId,wasLink=flowSelectedLink;
+  isAdmin=false;flowSelectedNodeId=null;flowSelectedLink=null;
+  host.innerHTML=pages.map(function(page){
+    const data=page.data;
+    return '<article class="bench-print-page"><h1>'+escText(page.title)+'</h1><div class="bench-print-area"><div class="bench-print-chart flow-export-wrap" data-arrow-color="'+data.arrowColor+'"><svg class="flow-link-layer" aria-hidden="true"></svg><div class="flow-tree">'+renderFlowGraph(data)+'</div>'+flowConnectionMarkers(data)+'</div></div></article>';
   }).join('');
+  isAdmin=wasAdmin;flowSelectedNodeId=wasSelected;flowSelectedLink=wasLink;
   document.getElementById('benchWorkflow').appendChild(host);
   host.querySelectorAll('.bench-print-chart').forEach(function(chart,index){
-    fitBenchPrintChart(chart,normalizeFlowchartData(diagrams[ids[index]].data));
+    fitBenchPrintChart(chart,pages[index].data);
   });
   host.classList.remove('bench-print-preparing');
   document.body.classList.add('bench-printing','bench-printing-all');
