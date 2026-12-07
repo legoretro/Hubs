@@ -5379,7 +5379,15 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
       showToast('Preparing image...');
       resizeImageFile(input.files[0],640,.72).then(function(dataUrl){
         var currentChart=simpleChartById(imageChartId);
-        if(!currentChart||!simpleNodeByPathKey(currentChart,imagePathKey))throw new Error('Organism box changed during upload');
+        var imageTarget=currentChart&&simpleNodeByPathKey(currentChart,imagePathKey);
+        if(!imageTarget&&currentChart){
+          var imageLabel=parseFlowToken(simplePathParts(imagePathKey).slice(-1)[0]||'',true).label.toLowerCase();
+          imageTarget=simpleFlattenTree(currentChart).find(function(row){
+            return !row.node.children.length&&parseFlowToken(row.node.label,true).label.toLowerCase()===imageLabel;
+          });
+        }
+        if(!imageTarget)throw new Error('Organism box changed during upload');
+        imagePathKey=imageTarget.pathKey;
         simpleRememberBefore(currentChart);
         simpleOrganismImageRecord(currentChart,imagePathKey,true)[imageField]=dataUrl;
         simpleFlowSelectedPathKey=imagePathKey;
