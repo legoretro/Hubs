@@ -1834,7 +1834,14 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
       var oldTerminal=candidate.parts.join(' > ');
       keyMap[candidate.chart.id+'|'+oldTerminal]=target.key;
       var targetChart=charts[target.bucket],source=candidate.chart;
-      ['organismImages','organismStickers','nodeStyles','colors'].forEach(function(map){
+      var sourceImages=source.organismImages&&source.organismImages[oldTerminal];
+      if(sourceImages){
+        var targetImages=targetChart.organismImages[target.key]||{media:'',gram:''};
+        if(!targetImages.media)targetImages.media=sourceImages.media||sourceImages.image||'';
+        if(!targetImages.gram)targetImages.gram=sourceImages.gram||sourceImages.gramImage||'';
+        targetChart.organismImages[target.key]=targetImages;
+      }
+      ['organismStickers','nodeStyles','colors'].forEach(function(map){
         if(source[map]&&source[map][oldTerminal]&&!targetChart[map][target.key])targetChart[map][target.key]=source[map][oldTerminal];
       });
       if(source.nodeNotes&&source.nodeNotes[oldTerminal]){
