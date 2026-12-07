@@ -2966,12 +2966,12 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     return '--node-color:'+escapeHtml(border)+';--node-border:'+escapeHtml(border)+';'+(fill?'--node-fill:'+escapeHtml(fill)+';':'')+'--node-radius:'+radius;
   }
   function simpleTreeImagesHtml(chart,pathKey,editable,isTerminal){
-    var record=(chart.organismImages&&chart.organismImages[pathKey])||{};
+    var record=simpleOrganismImageRecord(chart,pathKey,false);
     var selected=editable&&isTerminal&&simpleFlowSelectedPathKey===pathKey&&!simpleFlowSelectedLinkId;
     if(!record.media&&!record.gram&&!selected)return '';
     function card(field,label,shape){
       var src=record[field]||'';
-      if(!src&&!selected)return '';
+      if(!src&&!selected&&!record.media&&!record.gram)return '';
       var input=selected?'<input type="file" accept="image/*" aria-label="Upload '+escapeHtml(label)+' image" data-action="upload-simple-organism-image" data-chart="'+chart.id+'" data-path-key="'+escapeHtml(pathKey)+'" data-image-field="'+field+'">':'';
       return '<label class="micro-flow-organism-image-card '+shape+'">'+(src?'<img src="'+escapeHtml(src)+'" alt="'+escapeHtml(label)+' image">':'<span class="micro-flow-organism-image-empty">+ '+escapeHtml(label)+'</span>')+'<strong>'+escapeHtml(label)+'</strong>'+input+'</label>';
     }
@@ -2996,7 +2996,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
   }
   function simpleTreeImageUploadsHtml(chart,pathKey,editable,isTerminal){
     if(!isTerminal||!pathKey)return '';
-    var record=(chart.organismImages&&chart.organismImages[pathKey])||{};
+    var record=simpleOrganismImageRecord(chart,pathKey,false);
     var selected=editable&&simpleFlowSelectedPathKey===pathKey&&!simpleFlowSelectedLinkId;
     function box(field,label,shape){
       var src=record[field]||'';
@@ -4041,16 +4041,26 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
       return {key:simplePathKey(parts),parts:parts,label:parsed.label||terminal};
     }).filter(Boolean);
   }
-  function simpleOrganismImageRecord(chart,pathKey){
+  function simpleOrganismImageRecord(chart,pathKey,create){
     chart.organismImages=chart.organismImages||{};
-    if(!chart.organismImages[pathKey])chart.organismImages[pathKey]={media:'',gram:''};
-    return chart.organismImages[pathKey];
+    var record=chart.organismImages[pathKey]||{};
+    var label=parseFlowToken(simplePathParts(pathKey).slice(-1)[0]||'',true).label.toLowerCase();
+    Object.keys(chart.organismImages).forEach(function(key){
+      if(key===pathKey||parseFlowToken(simplePathParts(key).slice(-1)[0]||'',true).label.toLowerCase()!==label)return;
+      var other=chart.organismImages[key]||{};
+      if(!record.media)record.media=other.media||other.image||'';
+      if(!record.gram)record.gram=other.gram||other.gramImage||'';
+    });
+    if(record.media===undefined)record.media=record.image||'';
+    if(record.gram===undefined)record.gram=record.gramImage||'';
+    if(create!==false)chart.organismImages[pathKey]=record;
+    return record;
   }
   function simpleOrganismImagesHtml(chart){
     var entries=simpleTerminalEntries(chart);
     if(!entries.length)return '';
     var rows=entries.map(function(entry){
-      var record=simpleOrganismImageRecord(chart,entry.key);
+      var record=simpleOrganismImageRecord(chart,entry.key,false);
       function box(field,label,shape){
         var src=record[field]||'';
         return '<label class="simple-image-upload-box '+shape+'">'+(src?'<img src="'+escapeHtml(src)+'" alt="'+escapeHtml(label)+' image">':'<span>'+escapeHtml(label)+' image</span>')+'<input type="file" accept="image/*" data-action="upload-simple-organism-image" data-chart="'+chart.id+'" data-path-key="'+escapeHtml(entry.key)+'" data-image-field="'+field+'"></label>';
@@ -4064,7 +4074,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     return '<div class="micro-simple-inline-image-tools"><label>Agar<input type="file" accept="image/*" data-action="upload-simple-organism-image" data-chart="'+chart.id+'" data-path-key="'+escapeHtml(pathKey)+'" data-image-field="media"></label><label>Gram stain<input type="file" accept="image/*" data-action="upload-simple-organism-image" data-chart="'+chart.id+'" data-path-key="'+escapeHtml(pathKey)+'" data-image-field="gram"></label></div>';
   }
   function simplePrintImagesHtml(chart,pathKey){
-    var record=(chart.organismImages&&chart.organismImages[pathKey])||{};
+    var record=simpleOrganismImageRecord(chart,pathKey,false);
     var boxes=[];
     if(record.media)boxes.push('<div class="micro-simple-print-image agar"><img src="'+escapeHtml(record.media)+'" alt="Agar image"></div>');
     if(record.gram)boxes.push('<div class="micro-simple-print-image gram"><img src="'+escapeHtml(record.gram)+'" alt="Gram stain image"></div>');
@@ -4139,7 +4149,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     var fontLabels=SIMPLE_FONT_OPTIONS.map(function(option){return option.label});
     var border=simpleNodeBorder(chart,pathKey,selected.node,selected.depth);
     var note=simpleNodeNoteRecord(chart,pathKey,false)||{color:'#fff4a8'};
-    var imageRecord=(chart.organismImages&&chart.organismImages[pathKey])||{};
+    var imageRecord=simpleOrganismImageRecord(chart,pathKey,false);
     var gramControl=isTerminal?'<label class="micro-flow-control">Gram ID<input class="micro-flow-selected-input" data-action="simple-gram-id" data-chart="'+chart.id+'" data-path-key="'+escapeHtml(pathKey)+'" value="'+escapeHtml(parsed.badges[0]||'')+'" placeholder="e.g. GPC clusters"></label><button type="button" class="micro-flow-tool-btn" data-action="simple-remove-gram-id" data-chart="'+chart.id+'" data-path-key="'+escapeHtml(pathKey)+'">Remove Gram ID</button>':'';
     function selectedImageUpload(field,label,shape){
       var src=imageRecord[field]||'';
@@ -4733,8 +4743,18 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     if(btn.dataset.action==='simple-remove-image'){
       if(!isAdmin||!editMode)return;
       var imageChart=simpleChartById(btn.dataset.chart);
-      var imageRecord=imageChart&&imageChart.organismImages&&imageChart.organismImages[btn.dataset.pathKey];
-      if(imageRecord){simpleRememberBefore(imageChart);imageRecord[btn.dataset.imageField==='gram'?'gram':'media']='';renderCharts();saveDraft()}
+      if(imageChart&&imageChart.organismImages){
+        simpleRememberBefore(imageChart);
+        var imageLabel=parseFlowToken(simplePathParts(btn.dataset.pathKey).slice(-1)[0]||'',true).label.toLowerCase();
+        var field=btn.dataset.imageField==='gram'?'gram':'media';
+        Object.keys(imageChart.organismImages).forEach(function(key){
+          if(parseFlowToken(simplePathParts(key).slice(-1)[0]||'',true).label.toLowerCase()!==imageLabel)return;
+          imageChart.organismImages[key][field]='';
+          if(field==='media')imageChart.organismImages[key].image='';
+          else imageChart.organismImages[key].gramImage='';
+        });
+        renderCharts();saveDraft();
+      }
       return;
     }
     if(btn.dataset.action==='simple-undo-chart'){simpleUndoChart(btn.dataset.chart);return}
@@ -5361,9 +5381,14 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
         var currentChart=simpleChartById(imageChartId);
         if(!currentChart||!simpleNodeByPathKey(currentChart,imagePathKey))throw new Error('Organism box changed during upload');
         simpleRememberBefore(currentChart);
-        simpleOrganismImageRecord(currentChart,imagePathKey)[imageField]=dataUrl;
+        simpleOrganismImageRecord(currentChart,imagePathKey,true)[imageField]=dataUrl;
         simpleFlowSelectedPathKey=imagePathKey;
-        renderCharts();saveDraft();showToast((imageField==='gram'?'Gram stain':'Agar')+' image added');
+        touchState();
+        var savedLocally=saveLocal(true);
+        renderCharts();
+        flushSave('image-upload').then(function(savedOnline){
+          showToast((imageField==='gram'?'Gram stain':'Agar')+(savedOnline?' image saved online':savedLocally?' image saved on this device; online save failed':' image could not be saved'),!savedOnline);
+        });
       }).catch(function(e){console.warn(e);showToast('Image upload failed',true)});
       return;
     }
@@ -5565,13 +5590,13 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     var entries=simpleTerminalEntries(chart).filter(function(entry){
       if(seen[entry.key])return false;
       seen[entry.key]=true;
-      var record=(chart.organismImages&&chart.organismImages[entry.key])||{};
+      var record=simpleOrganismImageRecord(chart,entry.key,false);
       return !!(record.media||record.gram);
     });
     var pages=[];
     for(var offset=0;offset<entries.length;offset+=4){
       var cards=entries.slice(offset,offset+4).map(function(entry){
-        var record=chart.organismImages[entry.key]||{};
+        var record=simpleOrganismImageRecord(chart,entry.key,false);
         function item(src,label,shape){return src?'<div class="micro-flow-image-item '+shape+'"><img src="'+escapeHtml(src)+'" alt="'+escapeHtml(entry.label+' '+label)+'"><strong>'+escapeHtml(label)+'</strong></div>':'';}
         return '<section class="micro-flow-image-entry"><h2>'+escapeHtml(entry.label)+'</h2><div class="micro-flow-image-pair">'+item(record.media,'Agar','agar')+item(record.gram,'Gram stain','gram')+'</div></section>';
       }).join('');
