@@ -234,6 +234,11 @@ body.admin-mode #resources .micro-resource-grid{display:none}
 .bench-flow-chart-fields label{display:grid;gap:3px;color:var(--deep);font-size:11px;font-weight:900}
 .bench-flow-chart-fields input{min-width:220px;max-width:min(420px,80vw);border:1px solid rgba(26,122,94,.34);border-radius:8px;padding:7px 9px;color:var(--deep);background:#fff;font:600 12px Arial,sans-serif}
 @media(max-width:760px){#benchWorkflow .micro-flow-canvas{height:72dvh;min-height:430px}}
+.hub-save-warning{display:none;position:sticky;top:0;z-index:29;padding:9px 18px;background:#fff2d1;color:#664500;border-bottom:1px solid #d7b96a;font:700 13px/1.35 Arial,sans-serif;text-align:center}
+.hub-save-warning.visible{display:block}
+.hub-save-warning button{margin-left:10px;border:1px solid #9d7522;border-radius:999px;background:#fff;color:#664500;padding:5px 12px;font:700 12px Arial,sans-serif;cursor:pointer}
+.admin-backup-btn{display:none}.admin-mode .admin-backup-btn{display:inline-flex}
+@media print{.hub-save-warning,.admin-backup-btn{display:none!important}}
 </style>
 <link rel="stylesheet" href="shared/micro-bench-flow.css?v=20261202c">
 </head>
@@ -255,10 +260,13 @@ body.admin-mode #resources .micro-resource-grid{display:none}
   <div class="site-title">Microbiology <em>Lab Hub</em></div>
   <a class="mls-home-link" href="index.html">Back to Hub Home</a>
   <span class="admin-pill" id="adminBadge">Admin</span>
+  <button type="button" class="tool-btn admin-backup-btn" data-ui-action="download-backup">Download backup</button>
+  <label class="tool-btn admin-backup-btn" style="cursor:pointer">Restore backup<input type="file" accept="application/json,.json" data-action="restore-hub-backup" style="display:none"></label>
   <button type="button" class="tool-btn" data-ui-action="open-export">Export PDF</button>
   <button type="button" class="tool-btn" data-ui-action="admin-login" id="adminBtn">Admin</button>
   <button type="button" class="tool-btn admin-exit-btn" data-ui-action="exit-admin">Exit Admin</button>
 </header>
+<div class="hub-save-warning" id="hubSaveWarning" role="status">Online save is unavailable. Your edits and images are kept on this device. <button type="button" data-ui-action="download-backup">Download backup</button></div>
 <nav class="nav-tabs" aria-label="Microbiology sections">
     <button type="button" class="nav-tab active" data-section="overview">Overview</button>
     <button type="button" class="nav-tab" data-section="gramPositive">Gram Positive +</button>
@@ -442,6 +450,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
   try{imageBackup=JSON.parse(localStorage.getItem(IMAGE_BACKUP_KEY)||'{}')||{}}catch(error){imageBackup={}}
   var remoteLoadPending=false;
   var localEditsDuringLoad=false;
+  var remoteOnlineAvailable=null;
   var isAdmin=false;
   var editMode=false;
   var saveTimer=null;
@@ -2019,6 +2028,39 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     }catch(e){console.warn('Microbiology local restore failed:',e)}
   }
   function touchState(){state.updatedAt=Date.now();if(remoteLoadPending)localEditsDuringLoad=true}
+  function updateOnlineSaveWarning(){
+    var warning=document.getElementById('hubSaveWarning');
+    if(warning)warning.classList.toggle('visible',isAdmin&&remoteOnlineAvailable===false);
+  }
+  function downloadHubBackup(){
+    if(!isAdmin)return;
+    collectVisibleState();
+    restoreOrganismImages(state);
+    saveLocal(true);
+    var payload={format:'microbiology-hub-backup-v1',exportedAt:new Date().toISOString(),data:state,imageBackup:imageBackup};
+    var blob=new Blob([JSON.stringify(payload)],{type:'application/json'});
+    var url=URL.createObjectURL(blob),link=document.createElement('a');
+    link.href=url;link.download='microbiology-hub-backup-'+new Date().toISOString().slice(0,10)+'.json';
+    document.body.appendChild(link);link.click();link.remove();
+    setTimeout(function(){URL.revokeObjectURL(url)},30000);
+    showToast('Backup downloaded with chart and images');
+  }
+  async function restoreHubBackup(file){
+    if(!isAdmin||!file)return;
+    try{
+      var payload=JSON.parse(await file.text());
+      if(payload.format!=='microbiology-hub-backup-v1'||!payload.data||!Array.isArray(payload.data.simpleCharts))throw new Error('This is not a Microbiology Hub backup');
+      if(!confirm('Restore this backup? Your current draft will be downloaded first.'))return;
+      downloadHubBackup();
+      state=mergeState(payload.data);
+      imageBackup=payload.imageBackup&&typeof payload.imageBackup==='object'?payload.imageBackup:{};
+      writeOrganismImageBackup();
+      restoreOrganismImages(state);
+      touchState();saveLocal(true);renderAll();
+      if(remoteOnlineAvailable!==false)scheduleSave();
+      showToast('Backup restored with chart and images');
+    }catch(error){console.warn(error);showToast('Backup could not be restored: '+error.message,true)}
+  }
   function showToast(msg,isError){var t=document.getElementById('saveIndicator');t.textContent=msg||'Saved';t.style.background=isError?'#8b0a26':'#1a7a5e';t.classList.add('show');setTimeout(function(){t.classList.remove('show')},1600)}
   function findTable(id){return state.tables[id]}
   function collectVisibleState(){
@@ -2094,7 +2136,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     clearTimeout(saveTimer);
     collectVisibleState();touchState();
     if(saveInFlight)await saveInFlight;
-	    saveInFlight=(safeDoc?safeDoc.saveNow({reason:reason||'auto'}):Promise.resolve(false)).finally(function(){saveInFlight=null});
+	    saveInFlight=(safeDoc?safeDoc.saveNow({reason:reason||'auto'}):Promise.resolve(false)).then(function(saved){remoteOnlineAvailable=!!saved;updateOnlineSaveWarning();return saved}).finally(function(){saveInFlight=null});
 	    return saveInFlight;
 	  }
 	  async function flushSave(reason){clearTimeout(saveTimer);return saveNow(reason||'auto')}
@@ -2106,10 +2148,12 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
 	    try{
 	      safeDoc=createSafeSupabaseDoc({url:SUPABASE_URL,key:SUPABASE_KEY,table:TABLE_NAME,id:MICRO_ROW_ID,defaultData:defaultState,normalize:mergeState,getLocal:function(){return state},setLocal:function(data,meta){if(meta&&meta.source==='load'&&localEditsDuringLoad)return;state=data;renderAll()},toast:showToast,onConflict:function(info){console.warn('Microbiology save conflict:',info.paths)}});
 	      await safeDoc.load();
+	      remoteOnlineAvailable=true;
 	      restoreLocalDraft();
 	      safeDoc.subscribe();
-	    }catch(e){console.warn('remote load failed',e);restoreLocalDraft(true)}
+	    }catch(e){console.warn('remote load failed',e);remoteOnlineAvailable=false;restoreLocalDraft(true)}
 	    remoteLoadPending=false;
+	    updateOnlineSaveWarning();
 	    if(window.createSafeSupabasePresence)syncPresence=createSafeSupabasePresence({url:SUPABASE_URL,key:SUPABASE_KEY,hubId:'microbiology',hubName:'Microbiology',getSection:function(){var active=document.querySelector('.section.active');return active?active.id:'microbiology'},toast:showToast});
 	    showSection(location.hash.replace(/^#/,'')||'overview');
 	  }
@@ -4547,7 +4591,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
   function renderAll(){var recoveredImages=restoreOrganismImages(state);if(window.microBenchSetAdmin)window.microBenchSetAdmin(editMode);document.body.classList.toggle('admin-mode',editMode);Object.keys(state.tables).forEach(renderTable);renderResourceCards();renderCharts();renderVisualAids();renderBodySiteDiagram();renderSiteWorkups();renderExportOptions();document.body.classList.toggle('admin-mode',editMode);if(recoveredImages&&isAdmin){touchState();saveLocal(true);scheduleSave()}}
   function setEditMode(on){if(on&&!isAdmin){toggleAdminLogin();return}if(!on)collectVisibleState();editMode=!!on;document.body.classList.toggle('admin-mode',editMode);renderAll()}
   function hasBlockedSave(){return !!(safeDoc&&safeDoc.isBlocked&&safeDoc.isBlocked())}
-  function exitAdminLocally(message,isError,keepBackup){clearTimeout(saveTimer);collectVisibleState();var backedUp=keepBackup?saveLocal(true):true;isAdmin=false;if(syncPresence)syncPresence.setAdminMode(false);editMode=false;document.getElementById('adminBadge').classList.remove('visible');setEditMode(false);showToast(backedUp?(message||'Exited Admin'):'Exited Admin. Online save and local backup failed; keep this page open.',!!isError||!backedUp)}
+  function exitAdminLocally(message,isError,keepBackup){clearTimeout(saveTimer);collectVisibleState();var backedUp=keepBackup?saveLocal(true):true;isAdmin=false;if(syncPresence)syncPresence.setAdminMode(false);editMode=false;document.getElementById('adminBadge').classList.remove('visible');setEditMode(false);updateOnlineSaveWarning();showToast(backedUp?(message||'Exited Admin'):'Exited Admin. Online save and local backup failed; keep this page open.',!!isError||!backedUp)}
   window.exitAdmin=async function(){
     if(!isAdmin)return;
     if(hasBlockedSave()){exitAdminLocally('Exited Admin. Online conflict; edits backed up on this device.',true,true);return}
@@ -4557,7 +4601,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     exitAdminLocally('Exited Admin');
   };
   window.toggleAdminLogin=function(){if(isAdmin){exitAdmin();return}document.getElementById('adminModal').classList.add('visible');setTimeout(function(){document.getElementById('adminPwInput').focus()},80)};
-  window.attemptLogin=async function(){var h=await hashString(document.getElementById('adminPwInput').value);if(h===PASS_HASH){isAdmin=true;if(syncPresence)syncPresence.setAdminMode(true);document.getElementById('adminBadge').classList.add('visible');closeModal();setEditMode(true);if(Object.keys(imageBackup).some(function(id){return ['media','gram'].some(function(field){return imageBackup[id][field]&&imageBackup[id][field].pending})}))scheduleSave();showToast('Unlocked')}else{document.getElementById('adminErr').textContent='Incorrect password.';document.getElementById('adminPwInput').value=''}};
+  window.attemptLogin=async function(){var h=await hashString(document.getElementById('adminPwInput').value);if(h===PASS_HASH){isAdmin=true;if(syncPresence)syncPresence.setAdminMode(true);document.getElementById('adminBadge').classList.add('visible');closeModal();setEditMode(true);updateOnlineSaveWarning();if(Object.keys(imageBackup).some(function(id){return ['media','gram'].some(function(field){return imageBackup[id][field]&&imageBackup[id][field].pending})}))scheduleSave();showToast('Unlocked')}else{document.getElementById('adminErr').textContent='Incorrect password.';document.getElementById('adminPwInput').value=''}};
   window.closeModal=function(){document.getElementById('adminModal').classList.remove('visible');document.getElementById('adminErr').textContent='';document.getElementById('adminPwInput').value=''};
   window.showSection=function(id){document.querySelectorAll('.section').forEach(function(sec){sec.classList.toggle('active',sec.id===id)});document.querySelectorAll('.nav-tab').forEach(function(tab){tab.classList.toggle('active',tab.dataset.section===id)});if(id==='overview')renderBodySiteDiagram();if(id==='charts'||id==='benchWorkflow'){renderCharts();scheduleSimpleFlowFit()}if(id==='bodySites')renderSiteWorkups();if(syncPresence)syncPresence.setSection(id)};
   window.addEventListener('hashchange',function(){showSection(location.hash.replace(/^#/,'')||'overview')});
@@ -4616,7 +4660,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
       return;
     }
     var ui=e.target.closest('[data-ui-action]');
-    if(ui){var a=ui.dataset.uiAction;if(a==='open-export')openExportModal();if(a==='close-export')closeExportModal();if(a==='close-zoom')closeImageZoom();if(a==='export-select-all')selectAllExport(true);if(a==='export-clear-all')selectAllExport(false);if(a==='do-export')doExport();if(a==='admin-login')toggleAdminLogin();if(a==='exit-admin')exitAdmin();if(a==='admin-unlock')attemptLogin();if(a==='close-admin')closeModal();return}
+    if(ui){var a=ui.dataset.uiAction;if(a==='open-export')openExportModal();if(a==='close-export')closeExportModal();if(a==='close-zoom')closeImageZoom();if(a==='export-select-all')selectAllExport(true);if(a==='export-clear-all')selectAllExport(false);if(a==='do-export')doExport();if(a==='download-backup')downloadHubBackup();if(a==='admin-login')toggleAdminLogin();if(a==='exit-admin')exitAdmin();if(a==='admin-unlock')attemptLogin();if(a==='close-admin')closeModal();return}
     var tab=e.target.closest('.nav-tab[data-section]');if(tab){showSection(tab.dataset.section);return}
     var zoom=e.target.closest('[data-action="zoom-species-image"]');if(zoom){openSpeciesZoom(zoom.dataset.species,zoom.dataset.kind);return}
     var tableZoom=e.target.closest('[data-action="zoom-table-image"]');if(tableZoom){openTableImageZoom(tableZoom.dataset.table,tableZoom.dataset.row,tableZoom.dataset.col);return}
@@ -5226,6 +5270,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
   });
   document.addEventListener('change',async function(e){
     var input=e.target;
+    if(input.dataset.action==='restore-hub-backup'){await restoreHubBackup(input.files&&input.files[0]);input.value='';return}
     if(input.dataset.action==='visual-aid-upload'){
       if(!isAdmin||!editMode)return;
       var page=state.visualAidPages&&state.visualAidPages[activeVisualAidPage];
