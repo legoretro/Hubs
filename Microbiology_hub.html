@@ -431,6 +431,7 @@ body.admin-mode #resources .micro-resource-grid{display:none}
       <article class="card"><div class="card-title"><h2>Fungi</h2><span class="tag">Other</span></div><div class="table-tools" data-tools-for="other_fungi"></div><div class="table-slot" data-table-id="other_fungi"></div></article>
       <article class="card"><div class="card-title"><h2>Acid-fast Organisms</h2><span class="tag">Other</span></div><div class="table-tools" data-tools-for="other_acid_fast"></div><div class="table-slot" data-table-id="other_acid_fast"></div></article>
       <article class="card"><div class="card-title"><h2>Parasites</h2><span class="tag">Other</span></div><div class="table-tools" data-tools-for="other_parasites"></div><div class="table-slot" data-table-id="other_parasites"></div></article>
+      <article class="card"><div class="card-title"><h2>Atypical / Gram-variable Bacteria</h2><span class="tag">Other</span></div><div class="table-tools" data-tools-for="other_atypical"></div><div class="table-slot" data-table-id="other_atypical"></div></article>
       <article class="card"><div class="card-title"><h2>Viruses / Other</h2><span class="tag">Other</span></div><div class="table-tools" data-tools-for="other_additional"></div><div class="table-slot" data-table-id="other_additional"></div></article>
     </div>
   </section>
@@ -529,7 +530,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
   var SIMPLE_CHART_VERSION=7;
   var BENCH_WORKFLOW_VERSION=2;
   var MANUAL_TABLE_VERSION=2;
-  var TAXONOMY_DOMAINS={gram_positive:'Bacteria',gram_negative:'Bacteria',other_fungi:'Eukarya',other_acid_fast:'Bacteria',other_parasites:'Eukarya',other_additional:''};
+  var TAXONOMY_DOMAINS={gram_positive:'Bacteria',gram_negative:'Bacteria',other_fungi:'Eukaryota',other_acid_fast:'Bacteria',other_parasites:'Eukaryota',other_atypical:'Bacteria',other_additional:''};
   var activeVisualAidPage=0;
   var MEDIA_TESTS_VERSION=2;
   var THREE_FLOW_IDS=['flow_gram_positive','flow_gram_negative','flow_others'];
@@ -582,6 +583,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     ['other_fungi','Fungi'],
     ['other_acid_fast','Acid-fast Organisms'],
     ['other_parasites','Parasites'],
+    ['other_atypical','Atypical / Gram-variable Bacteria'],
     ['other_additional','Viruses / Other'],
     ['media_tests','Media'],
     ['micro_tests','Tests'],
@@ -1636,6 +1638,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
         other_fungi:makeTable('Fungi',['Organism','Morphology','Media','Tests','Diseases','Location / Specimen'],[],false),
         other_acid_fast:makeTable('Acid-fast Organisms',['Organism','Morphology','Media','Tests','Diseases','Location / Specimen'],[],false),
         other_parasites:makeTable('Parasites',['Organism','Morphology','Media','Tests','Diseases','Location / Specimen'],[],false),
+        other_atypical:makeTable('Atypical / Gram-variable Bacteria',['Organism','Morphology','Media','Tests','Diseases','Location / Specimen'],[],false),
         other_additional:makeTable('Viruses / Other',['Organism','Morphology','Media','Tests','Diseases','Location / Specimen'],[],false),
         media_tests:makeTable('Media',['Name','Purpose','Positive Result','Negative Result'],worksheetMediaRows(),true),
         micro_tests:makeTable('Tests',['Name','Purpose','Positive Result','Negative Result'],worksheetTestRows(),true),
