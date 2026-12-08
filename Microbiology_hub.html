@@ -172,6 +172,24 @@ body:not(.admin-mode) .body-map-inputs{display:none}
 .micro-flow-image-item.gram img{border-radius:8px}
 .micro-flow-image-item strong{font-size:11pt}
 @media print{body.micro-simple-image-printing #printArea{height:auto!important;max-height:none!important;overflow:visible!important}body.micro-simple-image-printing #printArea .micro-flow-image-page{width:10.54in!important;height:7.64in!important;break-after:page;page-break-after:always}body.micro-simple-image-printing #printArea .micro-flow-image-page:last-child{break-after:auto!important;page-break-after:auto!important}}
+.micro-organism-export .micro-flow-export-wrap{height:7.22in}
+.micro-organism-export .micro-flow-tree{padding:3px 12px 12px!important}
+.micro-organism-export .micro-flow-branches{grid-auto-columns:minmax(204px,max-content)!important;gap:16px!important;margin-top:30px!important}
+.micro-organism-export .micro-flow-node-wrap{min-width:204px!important}
+.micro-organism-export .micro-flow-node{box-sizing:border-box;min-width:168px!important;max-width:210px!important;padding:9px 11px;font-size:15px;line-height:1.2;box-shadow:0 5px 12px rgba(14,70,55,.09)}
+.micro-organism-export .micro-flow-node-kind{font-size:9px;margin-bottom:3px}
+.micro-organism-export .micro-flow-node-text{font-size:15px;line-height:1.2}
+.micro-organism-export .micro-flow-node.terminal{min-height:100px;border:2.5px solid var(--node-border,var(--node-color,#1a7a5e));border-radius:999px;background:var(--node-fill,#e7f5c9);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.micro-organism-export .micro-flow-node.terminal.shape-plain,.micro-organism-export .micro-flow-node.terminal.shape-question{border-radius:14px}
+.micro-organism-export .micro-flow-node.terminal .micro-flow-node-text{font-size:16px}
+.micro-organism-export .micro-flow-node-row:has(>.micro-flow-node.terminal){flex-direction:column!important;align-items:center!important;gap:10px!important}
+.micro-organism-export .micro-flow-organism-images{display:grid;grid-template-columns:1fr;justify-items:center;gap:9px;margin:0!important;width:150px}
+.micro-organism-export .micro-flow-organism-image-card{box-sizing:border-box;width:150px;grid-template-rows:124px auto;gap:5px;padding:8px;border-radius:10px;box-shadow:0 4px 10px rgba(14,70,55,.08)}
+.micro-organism-export .micro-flow-organism-image-card img{width:124px;height:124px;object-fit:cover}
+.micro-organism-export .micro-flow-organism-image-card strong{font-size:12px}
+.micro-organism-export .micro-flow-gram-id{font-size:10px;padding:4px 8px;margin-top:5px}
+.micro-organism-export .micro-flow-gram-id span,.micro-organism-export .micro-flow-gram-id strong{font-size:10px}
+@media print{body.micro-simple-printing #printArea{height:auto!important;max-height:none!important;overflow:visible!important}body.micro-simple-printing #printArea .micro-organism-export{width:10.54in!important;height:7.64in!important;max-height:7.64in!important;overflow:hidden!important;break-after:page!important;page-break-after:always!important}body.micro-simple-printing #printArea .micro-organism-export .micro-flow-export-wrap{height:7.22in!important;max-height:7.22in!important}body.micro-simple-printing #printArea .micro-organism-export .micro-flow-tree{zoom:var(--micro-simple-print-scale,1)!important}body.micro-simple-printing #printArea .micro-organism-export .micro-flow-node{font-size:15px!important;line-height:1.2!important}body.micro-simple-printing #printArea .micro-organism-export .micro-flow-node.terminal{border-width:2.5px!important}body.micro-simple-printing #printArea .micro-organism-export .micro-flow-organism-image-card{display:grid!important}body.micro-simple-printing #printArea .micro-organism-export .micro-flow-organism-image-card img{display:block!important;width:124px!important;height:124px!important}}
 #charts .consolidated-flow-card .micro-flow-node.link-source{border-radius:9px;background:#f5fff9;border-left-width:2px}
 #charts .consolidated-flow-card .micro-flow-link-path{stroke:#73a98e;stroke-width:1.6;stroke-dasharray:6 5;opacity:.75}
 #charts .consolidated-flow-card .micro-flow-link-path,.micro-flow-export-wrap .micro-flow-link-path{stroke:#579d83;stroke-width:2;stroke-dasharray:none;opacity:.9}
@@ -3037,7 +3055,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     if(!record.media&&!record.gram&&!selected)return '';
     function card(field,label,shape){
       var src=record[field]||'';
-      if(!src&&!selected&&!record.media&&!record.gram)return '';
+      if(!src&&!selected)return '';
       var input=selected?'<input type="file" accept="image/*" aria-label="Upload '+escapeHtml(label)+' image" data-action="upload-simple-organism-image" data-chart="'+chart.id+'" data-path-key="'+escapeHtml(pathKey)+'" data-image-field="'+field+'">':'';
       return '<label class="micro-flow-organism-image-card '+shape+'">'+(src?'<img src="'+escapeHtml(src)+'" alt="'+escapeHtml(label)+' image">':'<span class="micro-flow-organism-image-empty">+ '+escapeHtml(label)+'</span>')+'<strong>'+escapeHtml(label)+'</strong>'+input+'</label>';
     }
@@ -3974,7 +3992,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     area.innerHTML=html;
     document.body.classList.add('printing','micro-simple-printing');
     document.body.classList.toggle('micro-simple-image-printing',!!area.querySelector('.micro-flow-image-page'));
-    showToast(area.querySelector('.micro-flow-image-page')?'Opening flowchart and image pages':'Opening one-page flowchart export');
+    showToast('Opening readable flowchart pages');
     var previousStyle=area.getAttribute('style')||'';
     area.setAttribute('style','display:block;position:fixed;left:-12000px;top:0;width:10.6in;visibility:hidden;z-index:-1;background:#fff;');
     requestAnimationFrame(function(){
@@ -5711,29 +5729,17 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
       });
     });
   }
-  function simpleChartImagePagesHtml(chart){
-    var seen={};
-    var entries=simpleTerminalEntries(chart).filter(function(entry){
-      if(seen[entry.key])return false;
-      seen[entry.key]=true;
-      var record=simpleOrganismImageRecord(chart,entry.key,false);
-      return !!(record.media||record.gram);
-    });
-    var pages=[];
-    for(var offset=0;offset<entries.length;offset+=4){
-      var cards=entries.slice(offset,offset+4).map(function(entry){
-        var record=simpleOrganismImageRecord(chart,entry.key,false);
-        function item(src,label,shape){return src?'<div class="micro-flow-image-item '+shape+'"><img src="'+escapeHtml(src)+'" alt="'+escapeHtml(entry.label+' '+label)+'"><strong>'+escapeHtml(label)+'</strong></div>':'';}
-        return '<section class="micro-flow-image-entry"><h2>'+escapeHtml(entry.label)+'</h2><div class="micro-flow-image-pair">'+item(record.media,'Agar','agar')+item(record.gram,'Gram stain','gram')+'</div></section>';
-      }).join('');
-      pages.push('<div class="micro-flow-image-page"><h1>'+escapeHtml(chart.title||'Microbiology Flowchart')+' — Organism Images</h1><div class="micro-flow-image-grid">'+cards+'</div></div>');
-    }
-    return pages.join('');
-  }
   function simpleChartPrintHtml(chart,options){
     options=options||{};
     chart=normalizeSimpleChart(chart||{},0);
-    return '<div class="micro-flow-export-page '+(/^bench_/.test(chart.id)?'bench-flow-export':'')+'"><h1>'+escapeHtml(chart.title||'Microbiology Flowchart')+'</h1><div class="micro-flow-export-wrap"><div class="micro-flow-graph" data-simple-export-chart="'+chart.id+'"><svg class="micro-flow-link-layer" aria-hidden="true"></svg><div class="micro-flow-tree-stage" style="--micro-flow-font-family:'+escapeHtml(simpleFontStack(chart.font))+'">'+simpleTreeHtml(chart,{editable:false})+'</div></div></div></div>'+simpleChartImagePagesHtml(chart);
+    // Keep each organism with its images; split wide organism charts into readable pages.
+    var chunks=[];
+    var perPage=/^bench_/.test(chart.id)?chart.paths.length:4;
+    for(var offset=0;offset<chart.paths.length;offset+=perPage)chunks.push(chart.paths.slice(offset,offset+perPage));
+    return chunks.map(function(paths){
+      var pageChart=Object.assign({},chart,{paths:paths,nodeOffsets:{}});
+      return '<div class="micro-flow-export-page '+(/^bench_/.test(chart.id)?'bench-flow-export':'micro-organism-export')+'"><h1>'+escapeHtml(chart.title||'Microbiology Flowchart')+'</h1><div class="micro-flow-export-wrap"><div class="micro-flow-graph" data-simple-export-chart="'+chart.id+'"><svg class="micro-flow-link-layer" aria-hidden="true"></svg><div class="micro-flow-tree-stage" style="--micro-flow-font-family:'+escapeHtml(simpleFontStack(chart.font))+'">'+simpleTreeHtml(pageChart,{editable:false})+'</div></div></div></div>';
+    }).join('');
   }
   function exportSimpleChart(chart){
     if(!chart)return;
