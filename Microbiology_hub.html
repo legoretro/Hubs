@@ -4745,6 +4745,22 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     });
     return names.sort(function(a,b){return a.localeCompare(b)});
   }
+  function otherNormalLocationNames(){
+    var names=[];
+    Object.keys(state.tables||{}).forEach(function(id){
+      var table=state.tables[id],normalCol=table.columns.find(function(col){return col.label==='Normal location in body'});
+      if(!normalCol)return;
+      var nameCol=organismNameColumn(table);
+      table.rows.forEach(function(row){
+        var location=normalizeCellText(row.cells&&row.cells[normalCol.id]).trim();
+        if(!location||location==='—'||bodyMapSitesForNormalLocation(location).length)return;
+        var name=cleanBodyDiagramOrganismName(row.cells&&row.cells[nameCol.id]);
+        var label=location+' — '+name;
+        if(name&&!names.includes(label))names.push(label);
+      });
+    });
+    return names.sort(function(a,b){return a.localeCompare(b)});
+  }
   function bodySiteDiagramHtml(printMode){
     var lineHtml=BODY_SITE_DIAGRAM_ITEMS.map(function(item){
       return '<polyline points="'+escapeHtml(item.line)+'"></polyline>';
@@ -4756,6 +4772,8 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
       var list=names.map(function(name){return '<li>'+escapeHtml(name)+'</li>'}).join('');
       return '<aside class="'+cls+'" style="--x:'+escapeHtml(item.x)+';--y:'+escapeHtml(item.y)+';--w:'+escapeHtml(item.w||'260px')+'"><h4>'+escapeHtml(item.label)+'</h4><ul>'+list+'</ul></aside>';
     }).join('');
+    var otherLocations=otherNormalLocationNames();
+    if(otherLocations.length)callouts+='<aside class="body-site-callout other-normal'+(otherLocations.length>7?' long':'')+'" style="--x:34%;--y:80%;--w:32%"><h4>Other normal locations</h4><ul>'+otherLocations.map(function(name){return '<li>'+escapeHtml(name)+'</li>'}).join('')+'</ul></aside>';
     return '<div class="body-site-association-map '+(printMode?'print-map':'')+'">'+
       '<img class="body-map-image" src="assets/micro-specimen-body-map.png" alt="Body systems specimen map">'+
       '<svg class="body-site-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+lineHtml+'</svg>'+
