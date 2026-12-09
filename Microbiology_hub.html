@@ -317,6 +317,11 @@ body.admin-mode #resources .micro-resource-grid{display:none}
 #overview .body-site-lines{display:block}
 @media(max-width:900px){#overview .body-map-figure.image-map{height:auto;min-height:0!important}#overview .body-site-association-map{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:290px 8px 8px;height:auto;min-height:0!important}#overview .body-site-association-map .body-map-image{position:absolute;left:50%;top:8px;transform:translateX(-50%);width:auto;max-width:250px;max-height:270px;height:270px}#overview .body-site-callout{position:relative;left:auto;top:auto;width:auto;max-height:none;overflow:visible;margin:0}#overview .body-site-callout.long ul{columns:1}#overview .body-site-lines,#overview .body-site-association-map .body-hotspot{display:none!important}}
 @media(max-width:550px){#overview .body-site-association-map{grid-template-columns:1fr}}
+.simulation-card{padding:clamp(16px,3vw,30px)}
+.sim-intro{color:var(--muted);line-height:1.5;margin-bottom:18px}.sim-progress{display:flex;gap:6px;margin:0 0 18px}.sim-progress span{height:7px;flex:1;border-radius:99px;background:#dcebe4}.sim-progress span.done{background:var(--green)}
+.sim-stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,42%);gap:22px;align-items:center;min-height:330px}.sim-stage h2{font-size:clamp(24px,3vw,38px);color:var(--deep);line-height:1.12;margin:7px 0 12px}.sim-stage p{font:16px/1.55 Arial,sans-serif;color:var(--ink);margin:0 0 12px}.sim-eyebrow{font:900 12px Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--green)}.sim-visual{min-height:290px;display:grid;place-items:center;padding:16px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#f0faf4,#fff)}.sim-visual img{max-width:100%;max-height:330px;object-fit:contain;border-radius:12px;box-shadow:0 7px 20px #0e463726}.sim-visual .sim-photo{width:100%;display:grid;gap:8px;text-align:center;font:800 13px Arial,sans-serif;color:var(--deep)}.sim-equipment{width:min(100%,260px);padding:16px;border:7px solid #42695b;border-radius:16px;background:#c9e4d6;box-shadow:inset 0 0 0 3px #eef7f0,0 14px 26px #0e46372e;text-align:center;font:900 14px Arial,sans-serif;color:var(--deep)}.sim-equipment .sim-window{height:155px;margin-bottom:12px;padding:10px;border:6px solid #709386;border-radius:9px;background:linear-gradient(160deg,#173c31,#34745b);display:grid;place-items:center;color:white}.sim-equipment .sim-window img{max-height:130px;box-shadow:none}.sim-equipment .sim-window .sim-bottle{font-size:68px;animation:sim-bottle 2.4s ease-in-out infinite alternate}@keyframes sim-bottle{to{transform:translateX(28px) rotate(9deg)}}
+.sim-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.sim-actions button,.sim-admin button{border:1.5px solid var(--green);background:#fff;color:var(--deep);border-radius:999px;padding:10px 17px;font:800 14px Arial,sans-serif}.sim-actions button.primary{background:var(--green);color:#fff}.sim-actions button:disabled{opacity:.4;cursor:default}.sim-result{font:900 clamp(25px,3vw,40px) Georgia,serif!important;color:var(--deep)!important}.sim-admin{display:none;margin-top:24px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--pale)}.admin-mode .sim-admin{display:block}.sim-admin h3{color:var(--deep);margin-bottom:10px}.sim-admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.sim-admin label{display:grid;gap:5px;font:800 12px Arial,sans-serif;color:var(--deep)}.sim-admin input,.sim-admin select{width:100%;padding:9px;border:1px solid #a8cfc0;border-radius:7px;background:#fff;color:var(--ink);font:14px Arial,sans-serif}.sim-admin p{font:12px/1.4 Arial,sans-serif;color:var(--muted);margin-top:10px}
+@media(max-width:690px){.sim-stage{grid-template-columns:1fr}.sim-visual{min-height:230px}.sim-stage{min-height:0}}
 </style>
 <link rel="stylesheet" href="shared/micro-bench-flow.css?v=20261202c">
 </head>
@@ -412,20 +417,6 @@ body.admin-mode #resources .micro-resource-grid{display:none}
         <button class="lab-btn" onclick="showSection('simulation')"><span class="lab-dot"></span>Simulation</button>
       </div>
       <div class="lab-content">
-        <article class="lab-card">
-          <div class="lab-header"><div class="lab-icon">MB</div><div><div class="lab-name">Microbiology Workflow</div><div class="lab-sub">Organism to identification</div></div></div>
-          <div class="lab-quick-grid">
-            <button class="lab-quick" onclick="showSection('gramPositive')"><strong>Gram Positive</strong></button>
-            <button class="lab-quick" onclick="showSection('gramNegative')"><strong>Gram Negative</strong></button>
-            <button class="lab-quick" onclick="showSection('fungi')"><strong>Fungi</strong></button>
-            <button class="lab-quick" onclick="showSection('acidFast')"><strong>Acid-fast Organisms</strong></button>
-            <button class="lab-quick" onclick="showSection('parasites')"><strong>Parasites</strong></button>
-            <button class="lab-quick" onclick="showSection('atypicalBacteria')"><strong>Atypical / Gram-variable Bacteria</strong></button>
-            <button class="lab-quick" onclick="showSection('virusesOther')"><strong>Viruses / Other</strong></button>
-            <button class="lab-quick" onclick="showSection('charts')"><strong>Organism Flowcharts</strong></button>
-          </div>
-        </article>
-        <article class="lab-card"><div class="card-title"><h2>Big Picture</h2><span class="tag">Core</span></div><div class="table-tools" data-tools-for="overview_core"></div><div class="table-slot" data-table-id="overview_core"></div></article>
         <article class="lab-card specimen-map-card">
           <div class="card-title"><h2>Specimen Body Map</h2><div class="body-map-tools"><span class="tag">Map</span><button type="button" class="mini-btn export-flow-btn" data-action="export-body-site-diagram">Export Diagram</button></div></div>
           <div class="body-map-layout overview-body-map-layout">
@@ -433,17 +424,6 @@ body.admin-mode #resources .micro-resource-grid{display:none}
               <div id="overviewBodyDiagram" class="body-site-diagram-shell"></div>
             </div>
             <div id="bodyMapInputs" class="body-map-inputs"></div>
-            <div class="body-map-panel">
-              <h3>Go to Flowchart</h3>
-              <div class="body-map-list body-map-vertical-list">
-                <button type="button" data-action="jump-simple-chart" data-chart="flow_gram_positive">Gram Positive (+)</button>
-              </div>
-            </div>
-          </div>
-          <div class="body-map-panel body-map-notes-panel">
-            <h3>Specimen Body Notes</h3>
-            <div class="table-tools" data-tools-for="overview_specimen_notes"></div>
-            <div class="table-slot" data-table-id="overview_specimen_notes"></div>
           </div>
         </article>
       </div>
@@ -549,7 +529,7 @@ body.admin-mode #resources .micro-resource-grid{display:none}
 
   <section class="section" id="simulation">
     <div class="hero"><h1>Simulation</h1></div>
-    <article class="card"><div class="coming-soon"><div><strong>Coming Soon</strong></div></div></article>
+    <article class="card simulation-card"><div id="microSimulation"></div></article>
   </section>
 </main>
 
@@ -635,8 +615,6 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     {id:'courier',label:'Courier',stack:'"Courier New",Courier,monospace'}
   ];
   var EXPORT_ITEMS=[
-    ['overview_core','Big Picture'],
-    ['overview_specimen_notes','Specimen Body Notes'],
     ['gram_positive','Gram Positive Organisms'],
     ['gram_negative','Gram Negative Organisms'],
     ['other_fungi','Fungi'],
@@ -1708,6 +1686,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
       simpleChartGroupingVersion:1,
       simpleChartArchive:[],
       benchFlowcharts:benchDiagramsFromSimple([defaultBenchWorkflowChart()]),
+      simulationCases:{staphAureus:{specimen:'Blood',machine:'',incubator:'Incubate inoculated plates',note:''}},
       bodyMapEntries:{},
       visualAidPages:[]
     };
@@ -2081,6 +2060,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     base.simpleChartArchive=Array.isArray(incoming.simpleChartArchive)?incoming.simpleChartArchive:(grouped?[]:incomingSimple.filter(function(chart){return !/^bench_/.test(chart.id)}));
     base.simpleChartGroupingVersion=1;
     base.benchFlowcharts=incoming.benchFlowcharts&&typeof incoming.benchFlowcharts==='object'&&Object.keys(incoming.benchFlowcharts).length?incoming.benchFlowcharts:benchDiagramsFromSimple(incomingSimple);
+    if(incoming.simulationCases&&typeof incoming.simulationCases==='object')base.simulationCases=Object.assign({},base.simulationCases,incoming.simulationCases);
     if(Number(incoming.benchWorkflowVersion||0)<BENCH_WORKFLOW_VERSION&&isUntouchedBenchStarter(base.benchFlowcharts))base.benchFlowcharts=benchDiagramsFromSimple([defaultBenchWorkflowChart()]);
     base.visualAidPages=Array.isArray(incoming.visualAidPages)?incoming.visualAidPages:[];
     base.bodyMapEntries=incoming.bodyMapEntries&&typeof incoming.bodyMapEntries==='object'?incoming.bodyMapEntries:{};
@@ -4924,7 +4904,58 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     var box=document.getElementById('exportOptions');if(!box)return;
     box.innerHTML=EXPORT_ITEMS.map(function(item){return '<label><input type="checkbox" class="export-check" value="'+item[0]+'" checked> '+escapeHtml(item[1])+'</label>'}).join('');
   }
-  function renderAll(){var recoveredImages=restoreOrganismImages(state);if(window.microBenchSetAdmin)window.microBenchSetAdmin(editMode);document.body.classList.toggle('admin-mode',editMode);Object.keys(state.tables).forEach(renderTable);renderResourceCards();renderCharts();renderVisualAids();renderBodySiteDiagram();renderSiteWorkups();renderExportOptions();document.body.classList.toggle('admin-mode',editMode);if(recoveredImages&&isAdmin){touchState();saveLocal(true);scheduleSave()}}
+  var simulationStep=0;
+  function simulationStaphEntry(){
+    var chart=(state.simpleCharts||[]).find(function(item){return item.id==='flow_gram_positive'});
+    if(!chart)return null;
+    var entry=simpleTerminalEntries(chart).find(function(item){return item.label.trim().toLowerCase()==='staphylococcus aureus'});
+    if(!entry)return null;
+    var images=simpleOrganismImageRecord(chart,entry.key,false);
+    // A case is eligible only when both images belong to its Gram chart organism.
+    if(!images.media||!images.gram)return null;
+    return {chart:chart,entry:entry,images:images};
+  }
+  function simulationBenchInfo(specimen){
+    var diagram=(state.benchFlowcharts||{}).main;
+    var data=diagram&&diagram.data||{};
+    var nodes=data.nodes||{};
+    var root=nodes[data.rootId]||{};
+    var options=(root.branches||[]).map(function(branch){return nodes[branch.to]}).filter(Boolean).map(function(node){return node.text});
+    var start=(root.branches||[]).map(function(branch){return nodes[branch.to]}).find(function(node){return node&&node.text===specimen});
+    var steps=[],seen={};
+    while(start&&!seen[start.id]&&steps.length<5){
+      seen[start.id]=true;steps.push(start.text);
+      var next=(start.branches||[]).find(function(branch){return /^positive$/i.test(branch.label||'')})||(start.branches||[]).find(function(branch){return !/^negative$/i.test(branch.label||'')});
+      start=next&&nodes[next.to];
+      if(start&&/workup and susceptibility/i.test(start.text))break;
+    }
+    return {options:options,steps:steps};
+  }
+  function renderSimulation(){
+    var host=document.getElementById('microSimulation');if(!host)return;
+    var data=simulationStaphEntry();
+    if(!data){host.innerHTML='<h2>Staphylococcus aureus case</h2><p class="sim-intro">This case opens when both its agar and Gram stain images are saved in the Gram Positive flowchart.</p>';return}
+    var config=(state.simulationCases||{}).staphAureus||{};
+    var specimen=config.specimen||'Blood';
+    var bench=simulationBenchInfo(specimen);
+    var machine=config.machine||bench.steps[1]||'Culture setup';
+    var benchAction=bench.steps[2]||'Prepare culture and Gram stain';
+    var incubator=config.incubator||'Incubate inoculated plates';
+    var tests=data.entry.parts.slice(1,-1).map(function(part){return parseFlowToken(part,false).label||part}).filter(Boolean);
+    var stage=Math.max(0,Math.min(6,simulationStep));simulationStep=stage;
+    var visual='',title='',copy='',eyebrow='Step '+(stage+1)+' of 7';
+    if(stage===0){title='Receive specimen';copy='Specimen: '+specimen+'. Begin with the sample assigned to this case.';visual='<div class="sim-equipment"><div class="sim-window"><span class="sim-bottle">▧</span></div>Specimen receiving</div>'}
+    if(stage===1){title='Follow the '+specimen+' bench';copy=machine;visual='<div class="sim-equipment"><div class="sim-window"><span class="sim-bottle">▥</span></div>'+escapeHtml(machine)+'</div>'}
+    if(stage===2){title='Prepare the Gram stain';copy=benchAction;visual='<div class="sim-photo"><img src="'+escapeHtml(data.images.gram)+'" alt="Saved Gram stain for this case"><span>Gram stain from the organism flowchart</span></div>'}
+    if(stage===3){title='Incubate the culture';copy=incubator;visual='<div class="sim-equipment"><div class="sim-window"><img src="'+escapeHtml(data.images.media)+'" alt="Saved agar plate during incubation"></div>Incubator</div>'}
+    if(stage===4){title='Read the agar plate';copy='Review the culture image saved with this organism.';visual='<div class="sim-photo"><img src="'+escapeHtml(data.images.media)+'" alt="Saved agar culture for this case"><span>Agar plate from the organism flowchart</span></div>'}
+    if(stage===5){title='Work through identification';copy='Follow the matching organism flowchart: '+(tests.length?tests.join(' → '):'review the identification path')+'.';visual='<div class="sim-equipment"><div class="sim-window">ID</div>Organism workup</div>'}
+    if(stage===6){title='Identification';copy='The organism is:';visual='<div class="sim-photo"><img src="'+escapeHtml(data.images.media)+'" alt="Saved agar culture"><span>Culture plate</span></div>'}
+    var options=bench.options.map(function(label){return '<option value="'+escapeHtml(label)+'"'+(label===specimen?' selected':'')+'>'+escapeHtml(label)+'</option>'}).join('');
+    if(!bench.options.includes(specimen))options='<option selected value="'+escapeHtml(specimen)+'">'+escapeHtml(specimen)+'</option>'+options;
+    host.innerHTML='<p class="sim-intro">Follow one case through specimen receiving, the bench workflow, culture, and identification. Images come from the Gram Positive organism flowchart.</p><div class="sim-progress" aria-label="Case progress">'+Array.from({length:7},function(_,i){return '<span class="'+(i<=stage?'done':'')+'"></span>'}).join('')+'</div><div class="sim-stage"><div><span class="sim-eyebrow">'+eyebrow+'</span><h2>'+escapeHtml(title)+'</h2><p>'+escapeHtml(copy)+'</p>'+(stage===6?'<p class="sim-result">Staphylococcus aureus</p>':'')+(config.note?'<p>'+escapeHtml(config.note)+'</p>':'')+'</div><div class="sim-visual">'+visual+'</div></div><div class="sim-actions"><button type="button" data-sim-action="back"'+(stage===0?' disabled':'')+'>Back</button><button type="button" class="primary" data-sim-action="next">'+(stage===6?'Restart case':'Continue')+'</button></div><div class="sim-admin"><h3>Edit this case</h3><div class="sim-admin-grid"><label>Specimen<select data-sim-field="specimen">'+options+'</select></label><label>Machine or setup step<input data-sim-field="machine" value="'+escapeHtml(config.machine||'')+'" placeholder="Uses Bench Workflow when blank"></label><label>Incubator step<input data-sim-field="incubator" value="'+escapeHtml(config.incubator||'')+'"></label><label>Case note<input data-sim-field="note" value="'+escapeHtml(config.note||'')+'" placeholder="Optional"></label></div><p>Bench steps and the two images update from your saved charts. This one case is available only while both images are present.</p></div>';
+  }
+  function renderAll(){var recoveredImages=restoreOrganismImages(state);if(window.microBenchSetAdmin)window.microBenchSetAdmin(editMode);document.body.classList.toggle('admin-mode',editMode);Object.keys(state.tables).forEach(renderTable);renderResourceCards();renderCharts();renderVisualAids();renderBodySiteDiagram();renderSiteWorkups();renderExportOptions();renderSimulation();document.body.classList.toggle('admin-mode',editMode);if(recoveredImages&&isAdmin){touchState();saveLocal(true);scheduleSave()}}
   function setEditMode(on){if(on&&!isAdmin){toggleAdminLogin();return}if(!on)collectVisibleState();editMode=!!on;document.body.classList.toggle('admin-mode',editMode);renderAll()}
   function hasBlockedSave(){return !!(safeDoc&&safeDoc.isBlocked&&safeDoc.isBlocked())}
   function exitAdminLocally(message,isError,keepBackup){clearTimeout(saveTimer);collectVisibleState();var backedUp=keepBackup?saveLocal(true):true;isAdmin=false;if(syncPresence)syncPresence.setAdminMode(false);editMode=false;document.getElementById('adminBadge').classList.remove('visible');setEditMode(false);updateOnlineSaveWarning();showToast(backedUp?(message||'Exited Admin'):'Exited Admin. Online save and local backup failed; keep this page open.',!!isError||!backedUp)}
@@ -4939,7 +4970,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
   window.toggleAdminLogin=function(){if(isAdmin){exitAdmin();return}document.getElementById('adminModal').classList.add('visible');setTimeout(function(){document.getElementById('adminPwInput').focus()},80)};
   window.attemptLogin=async function(){var h=await hashString(document.getElementById('adminPwInput').value);if(h===PASS_HASH){isAdmin=true;if(syncPresence)syncPresence.setAdminMode(true);document.getElementById('adminBadge').classList.add('visible');closeModal();setEditMode(true);updateOnlineSaveWarning();if(Object.keys(imageBackup).some(function(id){return ['media','gram'].some(function(field){return imageBackup[id][field]&&imageBackup[id][field].pending})}))scheduleSave();showToast('Unlocked')}else{document.getElementById('adminErr').textContent='Incorrect password.';document.getElementById('adminPwInput').value=''}};
   window.closeModal=function(){document.getElementById('adminModal').classList.remove('visible');document.getElementById('adminErr').textContent='';document.getElementById('adminPwInput').value=''};
-  window.showSection=function(id){if(id==='otherOrganisms')id='fungi';document.querySelectorAll('.section').forEach(function(sec){sec.classList.toggle('active',sec.id===id)});document.querySelectorAll('.nav-tab').forEach(function(tab){tab.classList.toggle('active',tab.dataset.section===id)});if(id==='overview')renderBodySiteDiagram();if(id==='charts'||id==='benchWorkflow'){renderCharts();scheduleSimpleFlowFit()}if(id==='bodySites')renderSiteWorkups();if(syncPresence)syncPresence.setSection(id)};
+  window.showSection=function(id){if(id==='otherOrganisms')id='fungi';document.querySelectorAll('.section').forEach(function(sec){sec.classList.toggle('active',sec.id===id)});document.querySelectorAll('.nav-tab').forEach(function(tab){tab.classList.toggle('active',tab.dataset.section===id)});if(id==='overview')renderBodySiteDiagram();if(id==='charts'||id==='benchWorkflow'){renderCharts();scheduleSimpleFlowFit()}if(id==='bodySites')renderSiteWorkups();if(id==='simulation')renderSimulation();if(syncPresence)syncPresence.setSection(id)};
   window.addEventListener('hashchange',function(){showSection(location.hash.replace(/^#/,'')||'overview')});
   document.addEventListener('pointerdown',function(e){
     if(!isAdmin||!editMode||!simpleFlowMoveMode||e.button!==0)return;
@@ -6176,6 +6207,20 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     if(restoreOrganismImages(state))renderCharts();
   });
   window.addEventListener('beforeunload',function(){if(isAdmin){collectVisibleState();saveLocal(true)}});
+  document.getElementById('microSimulation').addEventListener('click',function(event){
+    var button=event.target.closest('[data-sim-action]');if(!button)return;
+    if(button.dataset.simAction==='back')simulationStep=Math.max(0,simulationStep-1);
+    if(button.dataset.simAction==='next')simulationStep=simulationStep>=6?0:simulationStep+1;
+    renderSimulation();
+  });
+  document.getElementById('microSimulation').addEventListener('change',function(event){
+    var field=event.target.dataset.simField;
+    if(!field||!isAdmin||!editMode||!['specimen','machine','incubator','note'].includes(field))return;
+    state.simulationCases=state.simulationCases||{};
+    state.simulationCases.staphAureus=state.simulationCases.staphAureus||{};
+    state.simulationCases.staphAureus[field]=event.target.value;
+    touchState();saveLocal(true);scheduleSave();renderSimulation();
+  });
   window.addEventListener('load',function(){setTimeout(function(){var left=document.getElementById('doorLeft');var right=document.getElementById('doorRight');if(left)left.classList.add('open');if(right)right.classList.add('open');setTimeout(function(){var intro=document.getElementById('intro');document.body.classList.remove('intro-active');if(intro){intro.style.opacity='0';intro.style.transition='opacity .5s';setTimeout(function(){intro.style.display='none'},500)}},1100)},1500)});
   window.microBenchBridge={
     getDiagrams:function(){return state.benchFlowcharts||benchDiagramsFromSimple(state.simpleCharts)},
