@@ -321,6 +321,7 @@ body.admin-mode #resources .micro-resource-grid{display:none}
 .sim-intro{color:var(--muted);line-height:1.5;margin-bottom:18px}.sim-progress{display:flex;gap:6px;margin:0 0 18px}.sim-progress span{height:7px;flex:1;border-radius:99px;background:#dcebe4}.sim-progress span.done{background:var(--green)}
 .sim-stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,42%);gap:22px;align-items:center;min-height:330px}.sim-stage h2{font-size:clamp(24px,3vw,38px);color:var(--deep);line-height:1.12;margin:7px 0 12px}.sim-stage p{font:16px/1.55 Arial,sans-serif;color:var(--ink);margin:0 0 12px}.sim-eyebrow{font:900 12px Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--green)}.sim-visual{min-height:290px;display:grid;place-items:center;padding:16px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#f0faf4,#fff)}.sim-visual img{max-width:100%;max-height:330px;object-fit:contain;border-radius:12px;box-shadow:0 7px 20px #0e463726}.sim-visual .sim-photo{width:100%;display:grid;gap:8px;text-align:center;font:800 13px Arial,sans-serif;color:var(--deep)}.sim-equipment{width:min(100%,260px);padding:16px;border:7px solid #42695b;border-radius:16px;background:#c9e4d6;box-shadow:inset 0 0 0 3px #eef7f0,0 14px 26px #0e46372e;text-align:center;font:900 14px Arial,sans-serif;color:var(--deep)}.sim-equipment .sim-window{height:155px;margin-bottom:12px;padding:10px;border:6px solid #709386;border-radius:9px;background:linear-gradient(160deg,#173c31,#34745b);display:grid;place-items:center;color:white}.sim-equipment .sim-window img{max-height:130px;box-shadow:none}.sim-equipment .sim-window .sim-bottle{font-size:68px;animation:sim-bottle 2.4s ease-in-out infinite alternate}@keyframes sim-bottle{to{transform:translateX(28px) rotate(9deg)}}
 .sim-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.sim-actions button,.sim-admin button{border:1.5px solid var(--green);background:#fff;color:var(--deep);border-radius:999px;padding:10px 17px;font:800 14px Arial,sans-serif}.sim-actions button.primary{background:var(--green);color:#fff}.sim-actions button:disabled{opacity:.4;cursor:default}.sim-result{font:900 clamp(25px,3vw,40px) Georgia,serif!important;color:var(--deep)!important}.sim-admin{display:none;margin-top:24px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--pale)}.admin-mode .sim-admin{display:block}.sim-admin h3{color:var(--deep);margin-bottom:10px}.sim-admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.sim-admin label{display:grid;gap:5px;font:800 12px Arial,sans-serif;color:var(--deep)}.sim-admin input,.sim-admin select{width:100%;padding:9px;border:1px solid #a8cfc0;border-radius:7px;background:#fff;color:var(--ink);font:14px Arial,sans-serif}.sim-admin p{font:12px/1.4 Arial,sans-serif;color:var(--muted);margin-top:10px}
+.sim-question{display:grid;gap:9px;max-width:390px;margin:18px 0 0;font:800 15px Arial,sans-serif;color:var(--deep)}.sim-question select{width:100%;padding:11px 12px;border:1.5px solid #9acdb9;border-radius:9px;background:#fff;color:var(--ink);font:16px Arial,sans-serif}.sim-feedback{margin-top:12px!important;color:#8b0a26!important;font-weight:700!important}.sim-answer{padding:13px 15px;border-radius:10px;background:var(--mint);border:1px solid var(--line);font:15px/1.4 Arial,sans-serif}.sim-answer strong{display:block;font:900 23px Georgia,serif;color:var(--deep);margin-top:5px}
 @media(max-width:690px){.sim-stage{grid-template-columns:1fr}.sim-visual{min-height:230px}.sim-stage{min-height:0}}
 </style>
 <link rel="stylesheet" href="shared/micro-bench-flow.css?v=20261202c">
@@ -1686,7 +1687,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
       simpleChartGroupingVersion:1,
       simpleChartArchive:[],
       benchFlowcharts:benchDiagramsFromSimple([defaultBenchWorkflowChart()]),
-      simulationCases:{staphAureus:{specimen:'Blood',machine:'',incubator:'Incubate inoculated plates',note:''}},
+      simulationCases:{staphAureus:{specimen:'Blood',machine:'',incubator:'Incubate inoculated plates',agarType:'',catalaseObservation:'A catalase test showed bubbles.',additionalObservation:'',note:''}},
       bodyMapEntries:{},
       visualAidPages:[]
     };
@@ -4904,7 +4905,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     var box=document.getElementById('exportOptions');if(!box)return;
     box.innerHTML=EXPORT_ITEMS.map(function(item){return '<label><input type="checkbox" class="export-check" value="'+item[0]+'" checked> '+escapeHtml(item[1])+'</label>'}).join('');
   }
-  var simulationStep=0;
+  var simulationStep=0,simulationAnswers={gram:'',catalase:'',organism:''},simulationRevealed=false,simulationMessage='';
   function simulationStaphEntry(){
     var chart=(state.simpleCharts||[]).find(function(item){return item.id==='flow_gram_positive'});
     if(!chart)return null;
@@ -4934,26 +4935,26 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
   function renderSimulation(){
     var host=document.getElementById('microSimulation');if(!host)return;
     var data=simulationStaphEntry();
-    if(!data){host.innerHTML='<h2>Staphylococcus aureus case</h2><p class="sim-intro">This case opens when both its agar and Gram stain images are saved in the Gram Positive flowchart.</p>';return}
+    if(!data){host.innerHTML='<h2>Case unavailable</h2><p class="sim-intro">Both agar and Gram stain images must be saved with this Gram Positive organism before the case is shown.</p>';return}
     var config=(state.simulationCases||{}).staphAureus||{};
     var specimen=config.specimen||'Blood';
     var bench=simulationBenchInfo(specimen);
     var machine=config.machine||bench.steps[1]||'Culture setup';
-    var benchAction=bench.steps[2]||'Prepare culture and Gram stain';
     var incubator=config.incubator||'Incubate inoculated plates';
-    var tests=data.entry.parts.slice(1,-1).map(function(part){return parseFlowToken(part,false).label||part}).filter(Boolean);
-    var stage=Math.max(0,Math.min(6,simulationStep));simulationStep=stage;
-    var visual='',title='',copy='',eyebrow='Step '+(stage+1)+' of 7';
-    if(stage===0){title='Receive specimen';copy='Specimen: '+specimen+'. Begin with the sample assigned to this case.';visual='<div class="sim-equipment"><div class="sim-window"><span class="sim-bottle">▧</span></div>Specimen receiving</div>'}
-    if(stage===1){title='Follow the '+specimen+' bench';copy=machine;visual='<div class="sim-equipment"><div class="sim-window"><span class="sim-bottle">▥</span></div>'+escapeHtml(machine)+'</div>'}
-    if(stage===2){title='Prepare the Gram stain';copy=benchAction;visual='<div class="sim-photo"><img src="'+escapeHtml(data.images.gram)+'" alt="Saved Gram stain for this case"><span>Gram stain from the organism flowchart</span></div>'}
-    if(stage===3){title='Incubate the culture';copy=incubator;visual='<div class="sim-equipment"><div class="sim-window"><img src="'+escapeHtml(data.images.media)+'" alt="Saved agar plate during incubation"></div>Incubator</div>'}
-    if(stage===4){title='Read the agar plate';copy='Review the culture image saved with this organism.';visual='<div class="sim-photo"><img src="'+escapeHtml(data.images.media)+'" alt="Saved agar culture for this case"><span>Agar plate from the organism flowchart</span></div>'}
-    if(stage===5){title='Work through identification';copy='Follow the matching organism flowchart: '+(tests.length?tests.join(' → '):'review the identification path')+'.';visual='<div class="sim-equipment"><div class="sim-window">ID</div>Organism workup</div>'}
-    if(stage===6){title='Identification';copy='The organism is:';visual='<div class="sim-photo"><img src="'+escapeHtml(data.images.media)+'" alt="Saved agar culture"><span>Culture plate</span></div>'}
+    var gramId=parseFlowToken(data.entry.parts[data.entry.parts.length-1]||'',true).badges[0]||'GPC clusters';
+    var stage=Math.max(0,Math.min(5,simulationStep));simulationStep=stage;
+    var visual='',title='',copy='',question='',eyebrow='Step '+(stage+1)+' of 6';
+    function answerSelect(field,choices,prompt){return '<label class="sim-question">'+escapeHtml(prompt)+'<select data-sim-answer="'+field+'"><option value="">Choose an answer</option>'+choices.map(function(choice){return '<option value="'+escapeHtml(choice)+'"'+(simulationAnswers[field]===choice?' selected':'')+'>'+escapeHtml(choice)+'</option>'}).join('')+'</select></label>'}
+    if(stage===0){title='Specimen and setup';copy=specimen+' · '+machine;visual='<div class="sim-equipment"><div class="sim-window"><span class="sim-bottle">▥</span></div>'+escapeHtml(machine)+'</div>'}
+    if(stage===1){title='Gram stain';visual='<div class="sim-photo"><img src="'+escapeHtml(data.images.gram)+'" alt="Gram stain for this case"><span>Gram stain</span></div>';question=answerSelect('gram',[gramId,'GPC chains','Gram-negative rods','Gram-negative cocci'].filter(function(item,index,array){return array.indexOf(item)===index}),'What do you see?')}
+    if(stage===2){title='Incubation';copy=incubator;visual='<div class="sim-equipment"><div class="sim-window"><img src="'+escapeHtml(data.images.media)+'" alt="Culture plate in incubator"></div>Incubator</div>'}
+    if(stage===3){title=config.agarType||'Agar plate';visual='<div class="sim-photo"><img src="'+escapeHtml(data.images.media)+'" alt="Culture plate for this case"><span>'+escapeHtml(config.agarType||'Culture plate')+'</span></div>'}
+    if(stage===4){title='Catalase test';copy=config.catalaseObservation||'A catalase test showed bubbles.';if(config.additionalObservation)copy+=' '+config.additionalObservation;visual='<div class="sim-equipment"><div class="sim-window">○ ○<br>○ ○ ○</div>Catalase test</div>';question=answerSelect('catalase',['Positive','Negative'],'How do you interpret the catalase test?')}
+    if(stage===5){title='Identify the organism';visual='<div class="sim-photo"><img src="'+escapeHtml(data.images.media)+'" alt="Culture plate for identification"><span>'+escapeHtml(config.agarType||'Culture plate')+'</span></div>';question=answerSelect('organism',['Staphylococcus aureus','Staph coagulase negative','Enterococcus spp.','Streptococcus pneumoniae'],'Which organism is this?')}
     var options=bench.options.map(function(label){return '<option value="'+escapeHtml(label)+'"'+(label===specimen?' selected':'')+'>'+escapeHtml(label)+'</option>'}).join('');
     if(!bench.options.includes(specimen))options='<option selected value="'+escapeHtml(specimen)+'">'+escapeHtml(specimen)+'</option>'+options;
-    host.innerHTML='<p class="sim-intro">Follow one case through specimen receiving, the bench workflow, culture, and identification. Images come from the Gram Positive organism flowchart.</p><div class="sim-progress" aria-label="Case progress">'+Array.from({length:7},function(_,i){return '<span class="'+(i<=stage?'done':'')+'"></span>'}).join('')+'</div><div class="sim-stage"><div><span class="sim-eyebrow">'+eyebrow+'</span><h2>'+escapeHtml(title)+'</h2><p>'+escapeHtml(copy)+'</p>'+(stage===6?'<p class="sim-result">Staphylococcus aureus</p>':'')+(config.note?'<p>'+escapeHtml(config.note)+'</p>':'')+'</div><div class="sim-visual">'+visual+'</div></div><div class="sim-actions"><button type="button" data-sim-action="back"'+(stage===0?' disabled':'')+'>Back</button><button type="button" class="primary" data-sim-action="next">'+(stage===6?'Restart case':'Continue')+'</button></div><div class="sim-admin"><h3>Edit this case</h3><div class="sim-admin-grid"><label>Specimen<select data-sim-field="specimen">'+options+'</select></label><label>Machine or setup step<input data-sim-field="machine" value="'+escapeHtml(config.machine||'')+'" placeholder="Uses Bench Workflow when blank"></label><label>Incubator step<input data-sim-field="incubator" value="'+escapeHtml(config.incubator||'')+'"></label><label>Case note<input data-sim-field="note" value="'+escapeHtml(config.note||'')+'" placeholder="Optional"></label></div><p>Bench steps and the two images update from your saved charts. This one case is available only while both images are present.</p></div>';
+    var reveal=stage===5&&simulationRevealed?'<div class="sim-answer">Gram stain: '+escapeHtml(gramId)+' · Catalase: positive<strong>Staphylococcus aureus</strong></div>':'';
+    host.innerHTML='<div class="sim-progress" aria-label="Case progress">'+Array.from({length:6},function(_,i){return '<span class="'+(i<=stage?'done':'')+'"></span>'}).join('')+'</div><div class="sim-stage"><div><span class="sim-eyebrow">'+eyebrow+'</span><h2>'+escapeHtml(title)+'</h2>'+(copy?'<p>'+escapeHtml(copy)+'</p>':'')+question+reveal+(simulationMessage?'<p class="sim-feedback" role="status">'+escapeHtml(simulationMessage)+'</p>':'')+(config.note&&stage===0?'<p>'+escapeHtml(config.note)+'</p>':'')+'</div><div class="sim-visual">'+visual+'</div></div><div class="sim-actions"><button type="button" data-sim-action="back"'+(stage===0?' disabled':'')+'>Back</button><button type="button" class="primary" data-sim-action="'+(stage===5?simulationRevealed?'restart':'reveal':'next')+'">'+(stage===5?simulationRevealed?'Restart case':'Reveal organism':'Continue')+'</button></div><div class="sim-admin"><h3>Edit this case</h3><div class="sim-admin-grid"><label>Specimen<select data-sim-field="specimen">'+options+'</select></label><label>Machine or setup step<input data-sim-field="machine" value="'+escapeHtml(config.machine||'')+'" placeholder="Uses Bench Workflow when blank"></label><label>Incubator step<input data-sim-field="incubator" value="'+escapeHtml(config.incubator||'')+'"></label><label>Agar type<input data-sim-field="agarType" value="'+escapeHtml(config.agarType||'')+'" placeholder="Enter type when known"></label><label>Catalase observation<input data-sim-field="catalaseObservation" value="'+escapeHtml(config.catalaseObservation||'')+'"></label><label>Additional test observation<input data-sim-field="additionalObservation" value="'+escapeHtml(config.additionalObservation||'')+'" placeholder="Optional"></label><label>Case note<input data-sim-field="note" value="'+escapeHtml(config.note||'')+'" placeholder="Optional"></label></div><p>Enter the agar type and any additional observations when verified. Future cases need their own setup details and both saved images before being added.</p></div>';
   }
   function renderAll(){var recoveredImages=restoreOrganismImages(state);if(window.microBenchSetAdmin)window.microBenchSetAdmin(editMode);document.body.classList.toggle('admin-mode',editMode);Object.keys(state.tables).forEach(renderTable);renderResourceCards();renderCharts();renderVisualAids();renderBodySiteDiagram();renderSiteWorkups();renderExportOptions();renderSimulation();document.body.classList.toggle('admin-mode',editMode);if(recoveredImages&&isAdmin){touchState();saveLocal(true);scheduleSave()}}
   function setEditMode(on){if(on&&!isAdmin){toggleAdminLogin();return}if(!on)collectVisibleState();editMode=!!on;document.body.classList.toggle('admin-mode',editMode);renderAll()}
@@ -6209,13 +6210,31 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
   window.addEventListener('beforeunload',function(){if(isAdmin){collectVisibleState();saveLocal(true)}});
   document.getElementById('microSimulation').addEventListener('click',function(event){
     var button=event.target.closest('[data-sim-action]');if(!button)return;
-    if(button.dataset.simAction==='back')simulationStep=Math.max(0,simulationStep-1);
-    if(button.dataset.simAction==='next')simulationStep=simulationStep>=6?0:simulationStep+1;
+    var action=button.dataset.simAction;
+    simulationMessage='';
+    if(action==='back')simulationStep=Math.max(0,simulationStep-1);
+    if(action==='next'){
+      var required=simulationStep===1?'gram':simulationStep===4?'catalase':'';
+      if(required&&!simulationAnswers[required])simulationMessage='Choose an answer to continue.';
+      else simulationStep=Math.min(5,simulationStep+1);
+    }
+    if(action==='reveal'){
+      if(!simulationAnswers.organism)simulationMessage='Choose an organism first.';
+      else simulationRevealed=true;
+    }
+    if(action==='restart'){simulationStep=0;simulationAnswers={gram:'',catalase:'',organism:''};simulationRevealed=false}
     renderSimulation();
   });
   document.getElementById('microSimulation').addEventListener('change',function(event){
+    var answer=event.target.dataset.simAnswer;
+    if(answer&&['gram','catalase','organism'].includes(answer)){
+      simulationAnswers[answer]=event.target.value;
+      simulationMessage='';
+      var feedback=document.querySelector('#microSimulation .sim-feedback');if(feedback)feedback.remove();
+      return;
+    }
     var field=event.target.dataset.simField;
-    if(!field||!isAdmin||!editMode||!['specimen','machine','incubator','note'].includes(field))return;
+    if(!field||!isAdmin||!editMode||!['specimen','machine','incubator','agarType','catalaseObservation','additionalObservation','note'].includes(field))return;
     state.simulationCases=state.simulationCases||{};
     state.simulationCases.staphAureus=state.simulationCases.staphAureus||{};
     state.simulationCases.staphAureus[field]=event.target.value;
