@@ -36,6 +36,19 @@ body.intro-active .site-header,body.intro-active .wrap{opacity:0}body:not(.intro
 .organism-genus-table td.taxon-domain-cell .cell-text,.organism-genus-table td.taxon-family-cell .cell-text{text-align:center}
 @media print{#printArea .organism-genus-table .organism-genus-head{background:#ead9f6!important;color:#4c2366!important;text-align:center}#printArea .organism-genus-table td.organism-genus-cell{background:#f1e6fa!important;color:#4c2366!important;text-align:center;vertical-align:middle;font-size:11px;font-weight:900}}
 @media print{#printArea .organism-genus-table td.taxon-domain-cell,#printArea .organism-genus-table td.taxon-family-cell{background:#f9f4fc!important;text-align:center;vertical-align:middle}}
+.organism-genus-table.taxon-theme-positive{--taxon-head:#5b2478;--taxon-family:#d6b0e9;--taxon-genus:#edd8f6;--taxon-row:#faf3fd;--taxon-row-alt:#f5eafb;--taxon-border:#d7bae6;--taxon-text:#4c2366}
+.organism-genus-table.taxon-theme-negative{--taxon-head:#8c2c54;--taxon-family:#e9acc6;--taxon-genus:#f7d6e4;--taxon-row:#fff5f9;--taxon-row-alt:#ffebf3;--taxon-border:#ebbbce;--taxon-text:#762342}
+.organism-genus-table.taxon-theme-other{--taxon-head:#0e654d;--taxon-family:#a7d5bf;--taxon-genus:#d9efe1;--taxon-row:#f7fff9;--taxon-row-alt:#edf9f0;--taxon-border:#b5ddc5;--taxon-text:#0e4637}
+.organism-genus-table[class*="taxon-theme-"] th{background:var(--taxon-head)!important;color:#fff!important}
+.organism-genus-table[class*="taxon-theme-"] th.organism-genus-head{background:var(--taxon-head)!important;color:#fff!important}
+.organism-genus-table[class*="taxon-theme-"] td{background:var(--taxon-row)!important;border-color:var(--taxon-border);color:var(--taxon-text)}
+.organism-genus-table[class*="taxon-theme-"] tr:nth-child(even) td{background:var(--taxon-row-alt)!important}
+.organism-genus-table[class*="taxon-theme-"] td.taxon-family-cell,.organism-genus-table[class*="taxon-theme-"] tr:nth-child(even) td.taxon-family-cell{background:var(--taxon-family)!important;color:var(--taxon-text);text-align:center;vertical-align:middle;font-size:15px;font-weight:900}
+.organism-genus-table[class*="taxon-theme-"] td.organism-genus-cell,.organism-genus-table[class*="taxon-theme-"] tr:nth-child(even) td.organism-genus-cell{background:var(--taxon-genus)!important;color:var(--taxon-text);border-color:var(--taxon-border)}
+.organism-genus-table[class*="taxon-theme-"] td.taxon-domain-cell{background:var(--taxon-genus)!important;color:var(--taxon-text)}
+.organism-genus-table[class*="taxon-theme-"] .cell-text{color:var(--taxon-text)}
+.admin-mode .organism-genus-table[class*="taxon-theme-"] .cell-text{background:rgba(255,255,255,.4);box-shadow:0 0 0 1px var(--taxon-border) inset}
+@media print{#printArea .organism-genus-table[class*="taxon-theme-"] th{background:var(--taxon-head)!important;color:#fff!important}#printArea .organism-genus-table[class*="taxon-theme-"] td{background:var(--taxon-row)!important;color:var(--taxon-text)!important}#printArea .organism-genus-table[class*="taxon-theme-"] tr:nth-child(even) td{background:var(--taxon-row-alt)!important}#printArea .organism-genus-table[class*="taxon-theme-"] td.taxon-family-cell,#printArea .organism-genus-table[class*="taxon-theme-"] tr:nth-child(even) td.taxon-family-cell{background:var(--taxon-family)!important}#printArea .organism-genus-table[class*="taxon-theme-"] td.organism-genus-cell,#printArea .organism-genus-table[class*="taxon-theme-"] tr:nth-child(even) td.organism-genus-cell{background:var(--taxon-genus)!important}}
 .charts-grid{display:grid;gap:14px}.chart-card{border:1px solid rgba(26,122,94,.28);border-radius:14px;background:#fff;padding:14px;box-shadow:0 6px 18px rgba(14,70,55,.08)}.chart-admin{display:none;gap:10px;margin-top:12px}.admin-mode .chart-admin{display:grid}.chart-admin input,.chart-admin textarea{border:1px solid rgba(26,122,94,.34);border-radius:8px;padding:8px;background:var(--pale);color:var(--ink);font-size:13px}.chart-admin textarea{min-height:68px;resize:vertical}.chart-title{font-size:20px;color:var(--deep);font-weight:900;margin-bottom:7px}.chart-note{font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:10px}.species-editor{display:grid;gap:8px;border:1px solid rgba(26,122,94,.24);border-radius:12px;background:#fbfffd;padding:10px}.species-editor-grid{display:grid;grid-template-columns:minmax(150px,.75fr) minmax(260px,1.4fr) minmax(140px,.7fr) auto;gap:8px;align-items:start}.species-image-preview{max-width:120px;max-height:80px;border:1px solid rgba(26,122,94,.28);border-radius:8px;background:#fff;display:block}.species-image-strip{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}.species-image-card{display:grid;grid-template-columns:58px 1fr;gap:8px;align-items:center;border:1px solid rgba(26,122,94,.24);border-radius:10px;background:#fbfffd;padding:6px 8px;min-width:190px}.species-image-card img{width:58px;height:44px;object-fit:cover;border-radius:7px;border:1px solid rgba(26,122,94,.25)}.species-image-card span{font-size:12px;font-weight:900;color:var(--deep);line-height:1.2}
 .flowchart{overflow:auto;border:1px solid rgba(26,122,94,.2);border-radius:14px;background:linear-gradient(135deg,#fbfffd,#eefaf3);padding:14px}.flow-root{display:grid;gap:14px;min-width:max-content}.flow-branch{display:flex;align-items:center;gap:14px}.flow-node{min-width:126px;max-width:220px;border:1.5px solid rgba(26,122,94,.34);border-left:5px solid var(--green);background:#fff;color:var(--deep);border-radius:12px;padding:9px 11px;box-shadow:0 5px 14px rgba(14,70,55,.08);font-size:12px;font-weight:900;line-height:1.25}.flow-node.unknown{background:var(--mint);border-left-color:var(--deep)}.flow-node.positive{border-left-color:#1a8c5c;background:#effff6}.flow-node.negative{border-left-color:#a33a3a;background:#fff4f4}.flow-node.organism{border-left-color:#c47a00;background:#fffdf4;max-width:380px;min-width:270px}.flow-badge{display:inline-flex;align-items:center;gap:3px;margin-left:5px;border-radius:999px;background:rgba(26,122,94,.12);color:var(--green);border:1px solid rgba(26,122,94,.2);padding:2px 6px;font-size:10px;white-space:nowrap}.species-node-grid{display:grid;grid-template-columns:minmax(120px,1fr) auto;gap:10px;align-items:center}.species-links{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:5px}.species-link{border:none;background:transparent;color:var(--green);font-size:10px;font-weight:900;text-decoration:underline;padding:0}.species-thumbs{display:flex;gap:6px}.species-thumb{width:70px;height:52px;object-fit:cover;border-radius:8px;border:1px solid rgba(26,122,94,.28);background:#fff;cursor:zoom-in}.flow-children{display:grid;gap:10px;position:relative;padding-left:18px;border-left:2px solid rgba(26,122,94,.22)}.flow-children:before{content:"";position:absolute;left:-2px;top:50%;width:18px;border-top:2px solid rgba(26,122,94,.22)}.endpoint-picker{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 12px}.endpoint-pill{display:inline-flex;align-items:center;gap:6px;border:1.5px solid rgba(26,122,94,.28);border-radius:999px;background:#fff;color:var(--deep);padding:6px 10px;font-size:12px;font-weight:900;cursor:pointer}.endpoint-pill input{accent-color:var(--green)}.endpoint-pill.checked{background:var(--mint);border-color:rgba(26,122,94,.65)}.endpoint-tools{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 12px}.chart-help{font-size:12px;color:var(--muted);line-height:1.45;grid-column:1/-1}.zoom-modal{position:fixed;inset:0;z-index:1200;background:rgba(6,29,23,.82);display:none;align-items:center;justify-content:center;padding:24px}.zoom-modal.visible{display:flex}.zoom-box{max-width:min(920px,92vw);max-height:90vh;background:#fff;border:1px solid rgba(26,122,94,.35);border-radius:16px;padding:14px;box-shadow:0 24px 80px rgba(0,0,0,.35);display:grid;gap:10px}.zoom-box img{max-width:100%;max-height:72vh;object-fit:contain;border-radius:10px;background:#fff}.zoom-caption{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--deep);font-size:14px;font-weight:900}.coming-soon{min-height:240px;display:grid;place-items:center;text-align:center;border:1.5px dashed rgba(26,122,94,.35);border-radius:16px;background:linear-gradient(135deg,var(--pale),#fff)}.coming-soon strong{display:block;color:var(--deep);font-size:clamp(28px,5vw,54px);line-height:1}.coming-soon span{display:block;color:var(--muted);font-size:15px;margin-top:8px}
 .flowchart{padding:20px 18px;overflow:auto}.flow-root{padding:0;min-width:760px;display:flex;flex-direction:column;align-items:center;gap:18px}.flow-branch{display:flex;flex-direction:column;align-items:center;gap:14px;position:relative}.flow-node{min-width:190px;max-width:360px;width:max-content;white-space:normal;overflow:visible;text-align:center;font-size:13px;padding:10px 13px}.flow-node.organism{min-width:260px;max-width:460px}.flow-node.gram-positive{border-left-color:#7b3aa7;background:#f7efff;color:#47205f}.flow-node.gram-negative{border-left-color:#c75584;background:#fff0f6;color:#69263f}.flow-children{display:flex;align-items:flex-start;justify-content:center;gap:14px;position:relative;padding:24px 8px 0;border-left:0;width:100%;flex-wrap:wrap}.flow-children:before{content:"";position:absolute;left:50%;top:0;height:18px;width:0;border-left:2px solid rgba(26,122,94,.25)}.flow-children>.flow-branch:before{content:"";position:absolute;top:-24px;left:50%;height:24px;border-left:2px solid rgba(26,122,94,.25)}.flow-children>.flow-branch:after{content:"";position:absolute;top:-24px;left:-7px;right:-7px;border-top:2px solid rgba(26,122,94,.18)}.flow-children>.flow-branch:only-child:after{display:none}.species-node-grid{display:flex;flex-direction:column;align-items:center;gap:9px;min-width:280px;white-space:normal;text-align:center}.species-node-main{display:grid;gap:6px;justify-items:center}.species-node-title{font-size:16px;line-height:1.2}.species-links{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:0}.species-link{border:none;background:transparent;color:var(--green);font-size:12px;font-weight:900;text-decoration:underline;padding:0;cursor:pointer}.species-thumbs{position:relative;display:flex;justify-content:center;gap:10px;margin-top:8px;padding-top:12px;border-top:2px solid rgba(26,122,94,.18);width:100%}.species-thumbs:before{content:"";position:absolute;left:50%;top:-12px;height:12px;border-left:2px solid rgba(26,122,94,.24)}.species-thumb{width:118px;height:86px;object-fit:cover;border-radius:10px;border:1.5px solid rgba(26,122,94,.32);background:#fff;cursor:zoom-in;box-shadow:0 4px 12px rgba(14,70,55,.1)}.flow-node.organism{border-left:7px solid #c47a00;background:#fffdf4;box-shadow:0 8px 22px rgba(14,70,55,.1)}.flow-badge.gp{background:#f2e5fb;color:#682b91;border-color:rgba(123,58,167,.28)}.flow-badge.gn{background:#ffe6ef;color:#9c2f5d;border-color:rgba(199,85,132,.28)}.morph-mark{position:relative;display:inline-block;width:18px;height:14px;vertical-align:-2px;margin-right:2px}.morph-mark i{position:absolute;width:4px;height:4px;border-radius:50%;background:currentColor;box-shadow:0 0 0 1px rgba(255,255,255,.45) inset}.morph-mark.cluster i:nth-child(1){left:6px;top:1px}.morph-mark.cluster i:nth-child(2){left:2px;top:5px}.morph-mark.cluster i:nth-child(3){left:8px;top:5px}.morph-mark.cluster i:nth-child(4){left:13px;top:5px}.morph-mark.cluster i:nth-child(5){left:5px;top:9px}.morph-mark.cluster i:nth-child(6){left:11px;top:9px}.morph-mark.chain i:nth-child(1){left:0;top:5px}.morph-mark.chain i:nth-child(2){left:4px;top:4px}.morph-mark.chain i:nth-child(3){left:8px;top:5px}.morph-mark.chain i:nth-child(4){left:12px;top:4px}.morph-mark.dc i:nth-child(1){left:3px;top:4px}.morph-mark.dc i:nth-child(2){left:8px;top:4px}.morph-mark.dc i:nth-child(3){left:5px;top:9px}.morph-mark.dc i:nth-child(4){left:10px;top:9px}.specimen-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.specimen-tab-wrap{display:inline-flex;align-items:center;border:1.5px solid rgba(26,122,94,.35);border-radius:999px;background:#fff;box-shadow:0 3px 10px rgba(14,70,55,.06);overflow:hidden}.specimen-tab{border:0;background:transparent;color:var(--deep);border-radius:0;padding:9px 13px;font-size:12px;font-weight:900}.specimen-tab.active{background:var(--green);color:#fff;border-color:var(--green)}.specimen-tab-delete{display:none;border:0;border-left:1px solid rgba(26,122,94,.22);align-self:stretch;background:#fff;color:var(--danger);font-size:14px;font-weight:900;padding:0 10px;cursor:pointer}.admin-mode .specimen-tab-delete{display:inline-flex;align-items:center}.endpoint-tools{align-items:center}.export-flow-btn{background:var(--green)!important;color:#fff!important;border-color:var(--green)!important}.specimen-bank{display:none;border:1px solid rgba(26,122,94,.24);border-radius:14px;background:#fbfffd;padding:12px;margin:0 0 14px}.admin-mode .specimen-bank{display:block}.specimen-bank-title{font-size:13px;text-transform:uppercase;letter-spacing:1.5px;color:var(--deep);font-weight:900;margin-bottom:8px}.specimen-bank-row{display:grid;grid-template-columns:minmax(120px,.8fr) minmax(110px,.55fr) minmax(180px,1fr) auto auto;gap:7px;align-items:start;margin-bottom:7px}.specimen-bank-row input,.specimen-bank-row textarea{border:1px solid rgba(26,122,94,.34);border-radius:8px;background:#fff;color:var(--ink);padding:8px;font-size:12px}.specimen-bank-row textarea{min-height:38px;resize:vertical}.active-flow-meta{border:1px solid rgba(26,122,94,.22);background:var(--pale);border-radius:12px;padding:10px 12px;margin-bottom:12px;color:var(--muted);font-size:13px;line-height:1.45}.active-flow-meta strong{color:var(--deep)}
@@ -322,7 +335,11 @@ body.admin-mode #resources .micro-resource-grid{display:none}
     <button type="button" class="nav-tab active" data-section="overview">Overview</button>
     <button type="button" class="nav-tab" data-section="gramPositive">Gram Positive +</button>
     <button type="button" class="nav-tab" data-section="gramNegative">Gram Negative -</button>
-    <button type="button" class="nav-tab" data-section="otherOrganisms">Other</button>
+    <button type="button" class="nav-tab" data-section="fungi">Fungi</button>
+    <button type="button" class="nav-tab" data-section="acidFast">Acid-fast Organisms</button>
+    <button type="button" class="nav-tab" data-section="parasites">Parasites</button>
+    <button type="button" class="nav-tab" data-section="atypicalBacteria">Atypical / Gram-variable Bacteria</button>
+    <button type="button" class="nav-tab" data-section="virusesOther">Viruses / Other</button>
     <button type="button" class="nav-tab" data-section="mediaTests">Media & Tests</button>
     <button type="button" class="nav-tab" data-section="charts">Flowchart</button>
     <button type="button" class="nav-tab" data-section="benchWorkflow">Bench Workflow</button>
@@ -370,7 +387,11 @@ body.admin-mode #resources .micro-resource-grid{display:none}
         <h3>Lab Bench</h3>
         <button class="lab-btn" onclick="showSection('gramPositive')"><span class="lab-dot"></span>Gram Positive</button>
         <button class="lab-btn" onclick="showSection('gramNegative')"><span class="lab-dot"></span>Gram Negative</button>
-        <button class="lab-btn" onclick="showSection('otherOrganisms')"><span class="lab-dot"></span>Other Organisms</button>
+        <button class="lab-btn" onclick="showSection('fungi')"><span class="lab-dot"></span>Fungi</button>
+        <button class="lab-btn" onclick="showSection('acidFast')"><span class="lab-dot"></span>Acid-fast Organisms</button>
+        <button class="lab-btn" onclick="showSection('parasites')"><span class="lab-dot"></span>Parasites</button>
+        <button class="lab-btn" onclick="showSection('atypicalBacteria')"><span class="lab-dot"></span>Atypical / Gram-variable Bacteria</button>
+        <button class="lab-btn" onclick="showSection('virusesOther')"><span class="lab-dot"></span>Viruses / Other</button>
         <button class="lab-btn" onclick="showSection('mediaTests')"><span class="lab-dot"></span>Media & Tests</button>
         <button class="lab-btn" onclick="showSection('charts')"><span class="lab-dot"></span>Flowchart</button>
         <button class="lab-btn" onclick="showSection('benchWorkflow')"><span class="lab-dot"></span>Bench Workflow</button>
@@ -382,7 +403,11 @@ body.admin-mode #resources .micro-resource-grid{display:none}
           <div class="lab-quick-grid">
             <button class="lab-quick" onclick="showSection('gramPositive')"><strong>Gram Positive</strong></button>
             <button class="lab-quick" onclick="showSection('gramNegative')"><strong>Gram Negative</strong></button>
-            <button class="lab-quick" onclick="showSection('otherOrganisms')"><strong>Other Organisms</strong></button>
+            <button class="lab-quick" onclick="showSection('fungi')"><strong>Fungi</strong></button>
+            <button class="lab-quick" onclick="showSection('acidFast')"><strong>Acid-fast Organisms</strong></button>
+            <button class="lab-quick" onclick="showSection('parasites')"><strong>Parasites</strong></button>
+            <button class="lab-quick" onclick="showSection('atypicalBacteria')"><strong>Atypical / Gram-variable Bacteria</strong></button>
+            <button class="lab-quick" onclick="showSection('virusesOther')"><strong>Viruses / Other</strong></button>
             <button class="lab-quick" onclick="showSection('charts')"><strong>Organism Flowcharts</strong></button>
           </div>
         </article>
@@ -425,14 +450,34 @@ body.admin-mode #resources .micro-resource-grid{display:none}
     </div>
   </section>
 
-  <section class="section" id="otherOrganisms">
-    <div class="hero"><h1>Other Organisms</h1></div>
+  <section class="section" id="fungi">
+    <div class="hero"><h1>Fungi</h1></div>
     <div class="grid">
-      <article class="card"><div class="card-title"><h2>Fungi</h2><span class="tag">Other</span></div><div class="table-tools" data-tools-for="other_fungi"></div><div class="table-slot" data-table-id="other_fungi"></div></article>
-      <article class="card"><div class="card-title"><h2>Acid-fast Organisms</h2><span class="tag">Other</span></div><div class="table-tools" data-tools-for="other_acid_fast"></div><div class="table-slot" data-table-id="other_acid_fast"></div></article>
-      <article class="card"><div class="card-title"><h2>Parasites</h2><span class="tag">Other</span></div><div class="table-tools" data-tools-for="other_parasites"></div><div class="table-slot" data-table-id="other_parasites"></div></article>
-      <article class="card"><div class="card-title"><h2>Atypical / Gram-variable Bacteria</h2><span class="tag">Other</span></div><div class="table-tools" data-tools-for="other_atypical"></div><div class="table-slot" data-table-id="other_atypical"></div></article>
-      <article class="card"><div class="card-title"><h2>Viruses / Other</h2><span class="tag">Other</span></div><div class="table-tools" data-tools-for="other_additional"></div><div class="table-slot" data-table-id="other_additional"></div></article>
+      <article class="card"><div class="card-title"><h2>Fungi</h2><span class="tag">Organisms</span></div><div class="table-tools" data-tools-for="other_fungi"></div><div class="table-slot" data-table-id="other_fungi"></div></article>
+    </div>
+  </section>
+  <section class="section" id="acidFast">
+    <div class="hero"><h1>Acid-fast Organisms</h1></div>
+    <div class="grid">
+      <article class="card"><div class="card-title"><h2>Acid-fast Organisms</h2><span class="tag">Organisms</span></div><div class="table-tools" data-tools-for="other_acid_fast"></div><div class="table-slot" data-table-id="other_acid_fast"></div></article>
+    </div>
+  </section>
+  <section class="section" id="parasites">
+    <div class="hero"><h1>Parasites</h1></div>
+    <div class="grid">
+      <article class="card"><div class="card-title"><h2>Parasites</h2><span class="tag">Organisms</span></div><div class="table-tools" data-tools-for="other_parasites"></div><div class="table-slot" data-table-id="other_parasites"></div></article>
+    </div>
+  </section>
+  <section class="section" id="atypicalBacteria">
+    <div class="hero"><h1>Atypical / Gram-variable Bacteria</h1></div>
+    <div class="grid">
+      <article class="card"><div class="card-title"><h2>Atypical / Gram-variable Bacteria</h2><span class="tag">Organisms</span></div><div class="table-tools" data-tools-for="other_atypical"></div><div class="table-slot" data-table-id="other_atypical"></div></article>
+    </div>
+  </section>
+  <section class="section" id="virusesOther">
+    <div class="hero"><h1>Viruses / Other</h1></div>
+    <div class="grid">
+      <article class="card"><div class="card-title"><h2>Viruses / Other</h2><span class="tag">Organisms</span></div><div class="table-tools" data-tools-for="other_additional"></div><div class="table-slot" data-table-id="other_additional"></div></article>
     </div>
   </section>
 
@@ -2145,9 +2190,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
   function findTable(id){return state.tables[id]}
   function collectVisibleState(){
     document.querySelectorAll('[data-action="edit-cell"]').forEach(function(el){
-      var table=findTable(el.dataset.table);if(!table)return;
-      var row=table.rows.find(function(item){return item.id===el.dataset.row});
-      if(row){if(!row.cells)row.cells={};row.cells[el.dataset.col]=normalizeCellText(el.innerHTML)}
+      saveTaxonomyCell(el);
     });
     document.querySelectorAll('[data-action="edit-col"]').forEach(function(el){
       var table=findTable(el.dataset.table);if(!table)return;
@@ -2350,13 +2393,15 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     return candidates.find(function(word){return !notGenus[word]})||'';
   }
   function organismGenusGroups(table){
-    var nameCol=organismNameColumn(table),groups=new Array(table.rows.length),names=table.rows.map(function(row){return organismGenus(row.cells&&row.cells[nameCol.id])});
+    var nameCol=organismNameColumn(table),familyCol=table.columns.find(function(col){return col.label==='Family'}),groups=new Array(table.rows.length),names=table.rows.map(function(row){return organismGenus(row.cells&&row.cells[nameCol.id])});
+    var families=table.rows.map(function(row){return familyCol?normalizeCellText(row.cells&&row.cells[familyCol.id]).trim():''});
     for(var i=0;i<names.length;){
       var genus=names[i],end=i+1;
       if(genus){
         while(end<names.length){
+          if(families[end]!==families[i])break;
           if(names[end]===genus){end++;continue}
-          if(!names[end]&&end+1<names.length&&names[end+1]===genus){end+=2;continue}
+          if(!names[end]&&end+1<names.length&&names[end+1]===genus&&families[end+1]===families[i]){end+=2;continue}
           break;
         }
       }
@@ -2366,14 +2411,49 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     }
     return groups;
   }
+  function organismFamilyGroups(table){
+    var col=table.columns.find(function(item){return item.label==='Family'}),groups=new Array(table.rows.length);
+    if(!col)return groups;
+    for(var i=0;i<table.rows.length;){
+      var family=normalizeCellText(table.rows[i].cells&&table.rows[i].cells[col.id]).trim(),end=i+1;
+      if(family)while(end<table.rows.length&&normalizeCellText(table.rows[end].cells&&table.rows[end].cells[col.id]).trim()===family)end++;
+      groups[i]={family:family,span:end-i};
+      for(var j=i+1;j<end;j++)groups[j]=null;
+      i=end;
+    }
+    return groups;
+  }
+  function sharedTaxonomyDomain(id,table){
+    var col=table.columns.find(function(item){return item.label==='Domain'});
+    if(!col)return '';
+    if(!table.rows.length)return TAXONOMY_DOMAINS[id]||'';
+    var values=table.rows.map(function(row){return normalizeCellText(row.cells&&row.cells[col.id]).trim()});
+    return values[0]&&values.every(function(value){return value===values[0]})?values[0]:'';
+  }
+  function taxonomyTableTitle(table,domain){return (table.title||'Organisms')+(domain?' (domain: '+domain+')':'')}
+  function taxonomyTheme(id){return id==='gram_positive'?'taxon-theme-positive':id==='gram_negative'?'taxon-theme-negative':'taxon-theme-other'}
+  function saveTaxonomyCell(el){
+    var table=findTable(el.dataset.table);if(!table)return;
+    var value=normalizeCellText(el.innerHTML);
+    if(el.dataset.familyStart!==undefined){
+      var start=Number(el.dataset.familyStart),span=Number(el.dataset.familySpan)||1;
+      table.rows.slice(start,start+span).forEach(function(row){if(!row.cells)row.cells={};row.cells[el.dataset.col]=value});
+    }else{
+      var row=table.rows.find(function(item){return item.id===el.dataset.row});
+      if(row){if(!row.cells)row.cells={};row.cells[el.dataset.col]=value}
+    }
+  }
   function renderTable(id){
     var table=state.tables[id];if(!table)return;
     var tools=document.querySelector('[data-tools-for="'+id+'"]');if(tools)tools.innerHTML=tableTools(id);
     var slot=document.querySelector('[data-table-id="'+id+'"]');if(!slot)return;
-    var hasGenus=Object.prototype.hasOwnProperty.call(TAXONOMY_DOMAINS,id),genusGroups=hasGenus?organismGenusGroups(table):[];
-    var familyIndex=hasGenus?table.columns.findIndex(function(col){return col.label==='Family'}):-1;
+    var hasGenus=Object.prototype.hasOwnProperty.call(TAXONOMY_DOMAINS,id),domain=hasGenus?sharedTaxonomyDomain(id,table):'';
+    var columns=domain?table.columns.filter(function(col){return col.label!=='Domain'}):table.columns;
+    var genusGroups=hasGenus?organismGenusGroups(table):[],familyGroups=hasGenus?organismFamilyGroups(table):[];
+    var familyIndex=hasGenus?columns.findIndex(function(col){return col.label==='Family'}):-1;
+    if(hasGenus){var title=taxonomyTableTitle(table,domain),card=slot.closest('.card'),section=slot.closest('.section');if(card&&card.querySelector('.card-title h2'))card.querySelector('.card-title h2').textContent=title;if(section&&section.querySelector('.hero h1'))section.querySelector('.hero h1').textContent=title}
     var genusHead='<th class="organism-genus-head">Genus</th>';
-    var thead='<thead><tr>'+table.columns.map(function(col,index){
+    var thead='<thead><tr>'+columns.map(function(col,index){
       var fixed=hasGenus&&(col.label==='Domain'||col.label==='Family');
       var taxonClass=fixed?' class="taxon-'+col.label.toLowerCase()+'-head"':'';
       var content=fixed?'<span class="taxon-fixed-label">'+escapeHtml(col.label)+'</span>':'<span class="col-label">'+escapeHtml(col.label)+'</span><input class="col-input" value="'+escapeHtml(col.label)+'" data-table="'+id+'" data-col="'+col.id+'" data-action="edit-col"/><button class="mini-btn danger admin-only" data-action="delete-col" data-table="'+id+'" data-col="'+col.id+'">Delete</button>';
@@ -2381,8 +2461,13 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     }).join('')+'<th class="admin-only">Rows</th></tr></thead>';
     var rows=table.rows.map(function(row,index){
       var group=genusGroups[index],genusCell=group?'<td class="organism-genus-cell" rowspan="'+group.span+'">'+escapeHtml(group.genus)+'</td>':'';
-      var cells=table.columns.map(function(col,colIndex){
+      var familyGroup=familyGroups[index];
+      var cells=columns.map(function(col,colIndex){
         var value=row.cells&&row.cells[col.id]?row.cells[col.id]:'';
+        if(hasGenus&&col.label==='Family'){
+          var familyCell=familyGroup?'<td class="taxon-family-cell" rowspan="'+familyGroup.span+'"><div class="cell-text" contenteditable="'+editMode+'" data-table="'+id+'" data-row="'+row.id+'" data-col="'+col.id+'" data-family-start="'+index+'" data-family-span="'+familyGroup.span+'" data-action="edit-cell">'+cellDisplayHtml(value)+'</div></td>':'';
+          return familyCell+genusCell;
+        }
         if(col.type==='image'){
           var img=value?'<img class="image-preview" src="'+escapeHtml(value)+'" alt="uploaded image" title="Click to zoom" data-action="zoom-table-image" data-table="'+escapeHtml(id)+'" data-row="'+escapeHtml(row.id)+'" data-col="'+escapeHtml(col.id)+'"/>':'<div class="empty-image">Blank</div>';
           return '<td><div class="image-cell">'+img+'<input class="file-input" type="file" accept="image/*" data-action="upload-image" data-table="'+id+'" data-row="'+row.id+'" data-col="'+col.id+'"/></div></td>'+(colIndex===familyIndex?genusCell:'');
@@ -2393,7 +2478,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
       }).join('');
       return '<tr>'+cells+'<td class="admin-only"><button class="mini-btn danger" data-action="delete-row" data-table="'+id+'" data-row="'+row.id+'">Delete Row</button></td></tr>';
     }).join('');
-    slot.innerHTML='<div class="table-wrap"><table class="'+(hasGenus?'organism-genus-table':'')+'">'+thead+'<tbody>'+rows+'</tbody></table></div>';
+    slot.innerHTML='<div class="table-wrap"><table class="'+(hasGenus?'organism-genus-table '+taxonomyTheme(id):'')+'">'+thead+'<tbody>'+rows+'</tbody></table></div>';
   }
   function collectVisualAidPage(){
     document.querySelectorAll('[data-visual-aid-field]').forEach(function(el){
@@ -4765,7 +4850,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
   window.toggleAdminLogin=function(){if(isAdmin){exitAdmin();return}document.getElementById('adminModal').classList.add('visible');setTimeout(function(){document.getElementById('adminPwInput').focus()},80)};
   window.attemptLogin=async function(){var h=await hashString(document.getElementById('adminPwInput').value);if(h===PASS_HASH){isAdmin=true;if(syncPresence)syncPresence.setAdminMode(true);document.getElementById('adminBadge').classList.add('visible');closeModal();setEditMode(true);updateOnlineSaveWarning();if(Object.keys(imageBackup).some(function(id){return ['media','gram'].some(function(field){return imageBackup[id][field]&&imageBackup[id][field].pending})}))scheduleSave();showToast('Unlocked')}else{document.getElementById('adminErr').textContent='Incorrect password.';document.getElementById('adminPwInput').value=''}};
   window.closeModal=function(){document.getElementById('adminModal').classList.remove('visible');document.getElementById('adminErr').textContent='';document.getElementById('adminPwInput').value=''};
-  window.showSection=function(id){document.querySelectorAll('.section').forEach(function(sec){sec.classList.toggle('active',sec.id===id)});document.querySelectorAll('.nav-tab').forEach(function(tab){tab.classList.toggle('active',tab.dataset.section===id)});if(id==='overview')renderBodySiteDiagram();if(id==='charts'||id==='benchWorkflow'){renderCharts();scheduleSimpleFlowFit()}if(id==='bodySites')renderSiteWorkups();if(syncPresence)syncPresence.setSection(id)};
+  window.showSection=function(id){if(id==='otherOrganisms')id='fungi';document.querySelectorAll('.section').forEach(function(sec){sec.classList.toggle('active',sec.id===id)});document.querySelectorAll('.nav-tab').forEach(function(tab){tab.classList.toggle('active',tab.dataset.section===id)});if(id==='overview')renderBodySiteDiagram();if(id==='charts'||id==='benchWorkflow'){renderCharts();scheduleSimpleFlowFit()}if(id==='bodySites')renderSiteWorkups();if(syncPresence)syncPresence.setSection(id)};
   window.addEventListener('hashchange',function(){showSection(location.hash.replace(/^#/,'')||'overview')});
   document.addEventListener('pointerdown',function(e){
     if(!isAdmin||!editMode||!simpleFlowMoveMode||e.button!==0)return;
@@ -5374,7 +5459,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
       return;
     }
     if(!isAdmin||!editMode)return;
-    if(el.dataset.action==='edit-cell'){var table=findTable(el.dataset.table);var row=table&&table.rows.find(function(item){return item.id===el.dataset.row});if(row){row.cells[el.dataset.col]=normalizeCellText(el.innerHTML);saveLiveDraft()}}
+    if(el.dataset.action==='edit-cell'){saveTaxonomyCell(el);saveLiveDraft()}
     if(el.dataset.action==='edit-col'){var t=findTable(el.dataset.table);var col=t&&t.columns.find(function(item){return item.id===el.dataset.col});if(col){col.label=el.value;saveLiveDraft()}}
     if(el.dataset.action==='edit-path-step'){var stepChart=state.charts.find(function(item){return item.id===el.dataset.chart});var stepSpecies=stepChart&&ensureChartSpecies(stepChart).species.find(function(item){return item.id===el.dataset.species});if(stepSpecies){var stepList=splitPathSteps(stepSpecies.path);var stepIndex=Number(el.dataset.step)||0;stepList[stepIndex]=composeStep(el.value,stepDisplayBadge(stepList[stepIndex]));setSpeciesSteps(stepSpecies,stepList);generatedChartId=null;saveLiveDraft()}return}
     if(el.dataset.chartField){var chart=state.charts.find(function(item){return item.id===el.dataset.chart});if(chart){chart[el.dataset.chartField]=el.value;saveLiveDraft()}}
@@ -5824,14 +5909,16 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
   document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.target.dataset&&e.target.dataset.action==='simple-tree-label'){e.preventDefault();e.target.blur();return}if(e.key==='Enter'&&document.getElementById('adminModal').classList.contains('visible'))attemptLogin();if(e.key==='Escape'){closeModal();closeExportModal();closeImageZoom()}});
   function tablePrintHtml(id){
     var table=state.tables[id];if(!table)return '';
-    var hasGenus=Object.prototype.hasOwnProperty.call(TAXONOMY_DOMAINS,id),groups=hasGenus?organismGenusGroups(table):[];
-    var familyIndex=hasGenus?table.columns.findIndex(function(col){return col.label==='Family'}):-1;
-    var head='<tr>'+table.columns.map(function(col,index){return '<th>'+escapeHtml(col.label||'')+'</th>'+(index===familyIndex?'<th class="organism-genus-head">Genus</th>':'')}).join('')+'</tr>';
+    var hasGenus=Object.prototype.hasOwnProperty.call(TAXONOMY_DOMAINS,id),domain=hasGenus?sharedTaxonomyDomain(id,table):'';
+    var columns=domain?table.columns.filter(function(col){return col.label!=='Domain'}):table.columns;
+    var groups=hasGenus?organismGenusGroups(table):[],familyGroups=hasGenus?organismFamilyGroups(table):[];
+    var familyIndex=hasGenus?columns.findIndex(function(col){return col.label==='Family'}):-1;
+    var head='<tr>'+columns.map(function(col,index){return '<th>'+escapeHtml(col.label||'')+'</th>'+(index===familyIndex?'<th class="organism-genus-head">Genus</th>':'')}).join('')+'</tr>';
     var body=table.rows.map(function(row,index){
       var group=groups[index],genusCell=group?'<td class="organism-genus-cell" rowspan="'+group.span+'">'+escapeHtml(group.genus)+'</td>':'';
-      return '<tr>'+table.columns.map(function(col,colIndex){var value=row.cells&&row.cells[col.id]?row.cells[col.id]:'';var className=hasGenus&&(col.label==='Domain'||col.label==='Family')?' class="taxon-'+col.label.toLowerCase()+'-cell"':'';var cell=col.type==='image'?'<td>'+(value?'<img src="'+escapeHtml(value)+'" alt="uploaded image"/>':'')+'</td>':'<td'+className+'>'+cellDisplayHtml(value)+'</td>';return cell+(colIndex===familyIndex?genusCell:'')}).join('')+'</tr>';
+      return '<tr>'+columns.map(function(col,colIndex){var value=row.cells&&row.cells[col.id]?row.cells[col.id]:'';if(hasGenus&&col.label==='Family'){var family=familyGroups[index];return (family?'<td class="taxon-family-cell" rowspan="'+family.span+'">'+cellDisplayHtml(value)+'</td>':'')+genusCell}var className=hasGenus&&col.label==='Domain'?' class="taxon-domain-cell"':'';var cell=col.type==='image'?'<td>'+(value?'<img src="'+escapeHtml(value)+'" alt="uploaded image"/>':'')+'</td>':'<td'+className+'>'+cellDisplayHtml(value)+'</td>';return cell+(colIndex===familyIndex?genusCell:'')}).join('')+'</tr>';
     }).join('');
-    return '<div class="print-card"><h2>'+escapeHtml(table.title)+'</h2><table class="'+(hasGenus?'organism-genus-table':'')+'"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div>';
+    return '<div class="print-card"><h2>'+escapeHtml(hasGenus?taxonomyTableTitle(table,domain):table.title)+'</h2><table class="'+(hasGenus?'organism-genus-table '+taxonomyTheme(id):'')+'"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div>';
   }
   function generatedChartPrintHtml(chart){
     chart=chart||{};
