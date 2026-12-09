@@ -324,6 +324,17 @@ body.admin-mode #resources .micro-resource-grid{display:none}
 .sim-question{display:grid;gap:9px;max-width:390px;margin:18px 0 0;font:800 15px Arial,sans-serif;color:var(--deep)}.sim-question select{width:100%;padding:11px 12px;border:1.5px solid #9acdb9;border-radius:9px;background:#fff;color:var(--ink);font:16px Arial,sans-serif}.sim-feedback{margin-top:12px!important;color:#8b0a26!important;font-weight:700!important}.sim-answer{padding:13px 15px;border-radius:10px;background:var(--mint);border:1px solid var(--line);font:15px/1.4 Arial,sans-serif}.sim-answer strong{display:block;font:900 23px Georgia,serif;color:var(--deep);margin-top:5px}
 .sim-visual .sim-blood-bottle{max-height:285px;width:auto;box-shadow:none;object-fit:contain}.sim-review{display:grid;gap:7px;margin-top:16px;max-width:470px}.sim-review-row{display:grid;grid-template-columns:1fr auto;gap:10px;padding:9px 11px;border-radius:8px;font:14px/1.35 Arial,sans-serif}.sim-review-row.correct{background:#e0f2e8;color:#11543f}.sim-review-row.wrong{background:#fff0f1;color:#8b0a26}.sim-review-row small{grid-column:1/-1;font-size:12px}.sim-test-list{display:grid;gap:12px;margin-top:16px}.sim-test-editor{display:grid;gap:10px;padding:14px;border:1px solid var(--line);border-radius:10px;background:#fff}.sim-test-editor-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.sim-test-editor-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.sim-test-image-input{display:flex!important;align-items:center;gap:10px;flex-wrap:wrap}.sim-test-image-input img{width:105px;height:75px;object-fit:contain;border:1px solid var(--line);border-radius:6px}.sim-test-image-input input{width:auto!important;max-width:220px}.sim-empty-image{font:13px Arial,sans-serif;color:var(--muted)}
 .sim-stage.no-visual{grid-template-columns:1fr;min-height:230px}.sim-stage.no-visual .sim-visual{display:none}.sim-test-editor button{justify-self:start}.sim-visual .sim-culture-photo img{max-height:320px}
+.sim-load-scene{position:relative;width:min(100%,420px);height:300px;overflow:hidden;border-radius:14px;background:linear-gradient(180deg,#f4fcf7 0 72%,#dcefe4 72% 100%)}
+.sim-load-machine{position:absolute;right:5%;top:25px;width:45%;height:245px;box-sizing:border-box;border:6px solid #437163;border-radius:24px 24px 14px 14px;background:linear-gradient(135deg,#e4f1e9,#9ec5b2);box-shadow:inset -12px 0 #7da894,0 12px 16px #0e463729;z-index:1}
+.sim-load-machine:before{content:"";position:absolute;left:10%;right:10%;top:12px;height:41px;border:4px solid #779c88;border-radius:8px;background:#153d32}
+.sim-load-slot{position:absolute;left:15%;top:72px;width:48%;height:135px;border:5px solid #557f6d;border-radius:12px;background:linear-gradient(135deg,#143b31,#265d47);box-shadow:inset 0 0 18px #061d18}
+.sim-load-machine-label{position:absolute;left:3%;right:3%;bottom:5px;font:900 10px/1.15 Arial,sans-serif;color:#0e4637;text-align:center;white-space:nowrap}
+.sim-load-bottle{position:absolute;left:5%;bottom:18px;height:205px;width:auto;max-width:none!important;max-height:none!important;box-shadow:none!important;z-index:2;animation:sim-load-bottle 5s ease-in-out infinite}
+.sim-load-scene-caption{position:absolute;left:5%;bottom:3px;z-index:3;font:900 11px Arial,sans-serif;color:#0e4637}
+@keyframes sim-load-bottle{0%,12%{left:5%;opacity:1;transform:scale(1)}48%{left:55%;opacity:1;transform:scale(.82)}60%,78%{left:58%;opacity:0;transform:scale(.72)}79%{left:5%;opacity:0;transform:scale(1)}100%{left:5%;opacity:1;transform:scale(1)}}
+.sim-observation-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}.sim-observation-grid .sim-question{margin:0;font-size:14px}.sim-observation-grid .sim-question select{font-size:14px}
+@media(max-width:850px){.sim-observation-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.sim-load-bottle{animation:none;left:5%;opacity:1;transform:none}}
 @media(max-width:690px){.sim-stage{grid-template-columns:1fr}.sim-visual{min-height:230px}.sim-stage{min-height:0}}
 </style>
 <link rel="stylesheet" href="shared/micro-bench-flow.css?v=20261202c">
@@ -1692,7 +1703,12 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
       simpleChartGroupingVersion:1,
       simpleChartArchive:[],
       benchFlowcharts:benchDiagramsFromSimple([defaultBenchWorkflowChart()]),
-      simulationCases:{staphAureus:{specimen:'Blood',machine:'',incubator:'Incubate inoculated plates',agarType:'',note:'',tests:[{id:'catalase',name:'Catalase test',observation:'A catalase test showed bubbles.',answerOptions:'Positive, Negative',correctAnswer:'Positive',image:''}]}},
+      simulationCases:{staphAureus:{specimen:'Blood',machine:'',incubator:'Incubate inoculated plates',agarType:'',note:'',agarObservations:[
+        {id:'hemolysis',name:'Hemolysis',answerOptions:'Alpha, Beta, Gamma, None',correctAnswers:'Beta'},
+        {id:'colony_size',name:'Colony size',answerOptions:'Small, Medium, Large',correctAnswers:'Medium'},
+        {id:'colony_shape',name:'Colony shape',answerOptions:'Round, Irregular',correctAnswers:'Round'},
+        {id:'colony_color',name:'Colony color',answerOptions:'White, Yellow, Cream, Other',correctAnswers:'White, Yellow'}
+      ],tests:[{id:'catalase',name:'Catalase test',observation:'A catalase test showed bubbles.',answerOptions:'Positive, Negative',correctAnswer:'Positive',image:''}]}},
       bodyMapEntries:{},
       visualAidPages:[]
     };
@@ -4918,7 +4934,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     var box=document.getElementById('exportOptions');if(!box)return;
     box.innerHTML=EXPORT_ITEMS.map(function(item){return '<label><input type="checkbox" class="export-check" value="'+item[0]+'" checked> '+escapeHtml(item[1])+'</label>'}).join('');
   }
-  var simulationStep=0,simulationAnswers={gram:'',tests:{},organism:''},simulationRevealed=false,simulationMessage='';
+  var simulationStep=0,simulationAnswers={gram:'',agar:{},tests:{},organism:''},simulationRevealed=false,simulationMessage='';
   function simulationStaphEntry(){
     var chart=(state.simpleCharts||[]).find(function(item){return item.id==='flow_gram_positive'});
     if(!chart)return null;
@@ -4949,6 +4965,9 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
   function simulationTestById(id){return (simulationCase().tests||[]).find(function(test){return test.id===id})}
   function simulationChoices(test){return String(test.answerOptions||'').split(',').map(function(item){return item.trim()}).filter(Boolean)}
   function simulationReadyTests(config){return (config.tests||[]).filter(function(test){return test.name&&test.observation&&test.correctAnswer&&simulationChoices(test).includes(test.correctAnswer)})}
+  function simulationAgarById(id){return (simulationCase().agarObservations||[]).find(function(item){return item.id===id})}
+  function simulationAcceptedAnswers(item){return String(item.correctAnswers||'').split(',').map(function(value){return value.trim()}).filter(Boolean)}
+  function simulationReadyAgar(config){return (config.agarObservations||[]).filter(function(item){var choices=simulationChoices(item);return item.name&&choices.length&&simulationAcceptedAnswers(item).length&&simulationAcceptedAnswers(item).every(function(answer){return choices.includes(answer)})})}
   function writeSimulationTestImageBackup(){try{localStorage.setItem(SIM_TEST_IMAGE_BACKUP_KEY,JSON.stringify(simulationTestImageBackup));return true}catch(error){console.warn('Simulation image backup failed',error);return false}}
   function restoreSimulationTestImages(data){
     var tests=data&&data.simulationCases&&data.simulationCases.staphAureus&&data.simulationCases.staphAureus.tests||[];
@@ -4963,8 +4982,9 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     return confirmed;
   }
   function simulationReviewRow(label,chosen,correct){
-    var okay=String(chosen||'').trim().toLowerCase()===String(correct||'').trim().toLowerCase();
-    return '<div class="sim-review-row '+(okay?'correct':'wrong')+'"><span>'+escapeHtml(label)+'</span><strong>'+(okay?'Correct':'Needs review')+'</strong>'+(!okay?'<small>Your answer: '+escapeHtml(chosen||'No answer')+' · Correct: '+escapeHtml(correct)+'</small>':'')+'</div>';
+    var accepted=Array.isArray(correct)?correct:[correct];
+    var okay=accepted.some(function(answer){return String(chosen||'').trim().toLowerCase()===String(answer||'').trim().toLowerCase()});
+    return '<div class="sim-review-row '+(okay?'correct':'wrong')+'"><span>'+escapeHtml(label)+'</span><strong>'+(okay?'Correct':'Needs review')+'</strong>'+(!okay?'<small>Your answer: '+escapeHtml(chosen||'No answer')+' · Accepted: '+escapeHtml(accepted.join(' or '))+'</small>':'')+'</div>';
   }
   function renderSimulation(){
     var host=document.getElementById('microSimulation');if(!host)return;
@@ -4976,13 +4996,20 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     var machine=config.machine||bench.steps[1]||'Culture setup';
     var incubator=config.incubator||'Incubate inoculated plates';
     var gramId=parseFlowToken(data.entry.parts[data.entry.parts.length-1]||'',true).badges[0]||'GPC clusters';
-    var tests=simulationReadyTests(config),lastStage=3+tests.length;
+    var tests=simulationReadyTests(config),agarObservations=simulationReadyAgar(config),lastStage=3+tests.length;
     var stage=Math.max(0,Math.min(lastStage,simulationStep));simulationStep=stage;
     var visual='',title='',copy='',question='',eyebrow='Step '+(stage+1)+' of '+(lastStage+1);
     function answerSelect(field,choices,prompt,selected){return '<label class="sim-question">'+escapeHtml(prompt)+'<select data-sim-answer="'+escapeHtml(field)+'"><option value="">Choose an answer</option>'+choices.map(function(choice){return '<option value="'+escapeHtml(choice)+'"'+(selected===choice?' selected':'')+'>'+escapeHtml(choice)+'</option>'}).join('')+'</select></label>'}
-    if(stage===0){title='Specimen and setup';copy=specimen+' · '+machine;if(/^blood$/i.test(specimen.trim())||/blood culture bottle/i.test(machine))visual='<div class="sim-photo"><img class="sim-blood-bottle" src="assets/micro-blood-culture-bottle.png" alt="Blood culture bottle"><span>Blood culture bottle</span></div>'}
+    if(stage===0){
+      title='Specimen and setup';copy=specimen+' · '+machine;
+      if(/^blood$/i.test(specimen.trim())&&/BACT\/ALERT|VIRTUO/i.test(machine)){
+        title='Load specimen into automation';
+        copy='Blood culture specimen: load the FN or FA bottle into the BACT/ALERT VIRTUO automation.';
+        visual='<div class="sim-load-scene" role="img" aria-label="Blood culture bottle moving into the BACT/ALERT VIRTUO automation"><div class="sim-load-machine"><div class="sim-load-slot"></div><span class="sim-load-machine-label">BACT/ALERT<br>VIRTUO</span></div><img class="sim-load-bottle" src="assets/micro-blood-culture-bottle.png" alt=""><span class="sim-load-scene-caption">FN or FA blood culture bottle</span></div>';
+      }else if(/^blood$/i.test(specimen.trim()))visual='<div class="sim-photo"><img class="sim-blood-bottle" src="assets/micro-blood-culture-bottle.png" alt="Blood culture bottle"><span>Blood culture bottle</span></div>';
+    }
     if(stage===1){title='Gram stain';visual='<div class="sim-photo"><img src="'+escapeHtml(data.images.gram)+'" alt="Gram stain for this case"><span>Gram stain</span></div>';question=answerSelect('gram',[gramId,'GPC chains','Gram-negative rods','Gram-negative cocci'].filter(function(item,index,array){return array.indexOf(item)===index}),'What do you see?',simulationAnswers.gram)}
-    if(stage===2){title='Incubation and culture';copy=incubator+(config.agarType?' · '+config.agarType:'');visual='<div class="sim-photo sim-culture-photo"><img src="'+escapeHtml(data.images.media)+'" alt="Culture plate after incubation"><span>'+escapeHtml(config.agarType||'Agar plate')+'</span></div>'}
+    if(stage===2){title='Inoculation, incubation and agar';copy=incubator+(config.agarType?' · '+config.agarType:'');visual='<div class="sim-photo sim-culture-photo"><img src="'+escapeHtml(data.images.media)+'" alt="Culture plate after incubation"><span>'+escapeHtml(config.agarType||'Agar plate')+'</span></div>';if(agarObservations.length)question='<div class="sim-observation-grid">'+agarObservations.map(function(item){return answerSelect('agar:'+item.id,simulationChoices(item),item.name,simulationAnswers.agar[item.id])}).join('')+'</div>'}
     if(stage>=3&&stage<lastStage){var test=tests[stage-3];title=test.name;copy=test.observation;question=answerSelect('test:'+test.id,simulationChoices(test),'How do you interpret this test?',simulationAnswers.tests[test.id]);if(test.image)visual='<div class="sim-photo"><img src="'+escapeHtml(test.image)+'" alt="'+escapeHtml(test.name)+' reaction"><span>'+escapeHtml(test.name)+' reaction</span></div>'}
     if(stage===lastStage){title='Identify the organism';visual='<div class="sim-photo"><img src="'+escapeHtml(data.images.media)+'" alt="Culture plate for identification"><span>'+escapeHtml(config.agarType||'Culture plate')+'</span></div>';question=answerSelect('organism',['Staphylococcus aureus','Staph coagulase negative','Enterococcus spp.','Streptococcus pneumoniae'],'Which organism is this?',simulationAnswers.organism)}
     var options=bench.options.map(function(label){return '<option value="'+escapeHtml(label)+'"'+(label===specimen?' selected':'')+'>'+escapeHtml(label)+'</option>'}).join('');
@@ -4990,16 +5017,20 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     var reveal='';
     if(stage===lastStage&&simulationRevealed){
       var rows=[simulationReviewRow('Gram stain',simulationAnswers.gram,gramId)];
+      agarObservations.forEach(function(item){rows.push(simulationReviewRow(item.name,simulationAnswers.agar[item.id],simulationAcceptedAnswers(item)))});
       tests.forEach(function(test){rows.push(simulationReviewRow(test.name,simulationAnswers.tests[test.id],test.correctAnswer))});
       rows.push(simulationReviewRow('Organism',simulationAnswers.organism,'Staphylococcus aureus'));
       var organismCorrect=String(simulationAnswers.organism||'').trim().toLowerCase()==='staphylococcus aureus';
       reveal='<div class="sim-answer">'+(organismCorrect?'You identified the organism correctly.':'The organism is:')+'<strong>Staphylococcus aureus</strong></div><div class="sim-review" aria-label="Answer review">'+rows.join('')+'</div>';
     }
+    var agarEditors=(config.agarObservations||[]).map(function(item){
+      return '<div class="sim-test-editor"><div class="sim-test-editor-head"><strong>'+escapeHtml(item.name||'New plate feature')+'</strong><button type="button" data-sim-action="remove-agar-observation" data-sim-agar-id="'+escapeHtml(item.id)+'">Remove feature</button></div><div class="sim-test-editor-grid"><label>Feature name<input data-sim-agar-field="name" data-sim-agar-id="'+escapeHtml(item.id)+'" value="'+escapeHtml(item.name||'')+'"></label><label>Dropdown choices, comma separated<input data-sim-agar-field="answerOptions" data-sim-agar-id="'+escapeHtml(item.id)+'" value="'+escapeHtml(item.answerOptions||'')+'"></label><label>Accepted answers, comma separated<input data-sim-agar-field="correctAnswers" data-sim-agar-id="'+escapeHtml(item.id)+'" value="'+escapeHtml(item.correctAnswers||'')+'"></label></div></div>';
+    }).join('');
     var testEditors=(config.tests||[]).map(function(test){
       var choices=simulationChoices(test);
       return '<div class="sim-test-editor" data-sim-test="'+escapeHtml(test.id)+'"><div class="sim-test-editor-head"><strong>'+escapeHtml(test.name||'New test')+'</strong><button type="button" data-sim-action="remove-test" data-sim-test-id="'+escapeHtml(test.id)+'">Remove test</button></div><div class="sim-test-editor-grid"><label>Test name<input data-sim-test-field="name" data-sim-test-id="'+escapeHtml(test.id)+'" value="'+escapeHtml(test.name||'')+'"></label><label>Observed reaction<input data-sim-test-field="observation" data-sim-test-id="'+escapeHtml(test.id)+'" value="'+escapeHtml(test.observation||'')+'"></label><label>Answer choices, comma separated<input data-sim-test-field="answerOptions" data-sim-test-id="'+escapeHtml(test.id)+'" value="'+escapeHtml(test.answerOptions||'')+'"></label><label>Correct interpretation<select data-sim-test-field="correctAnswer" data-sim-test-id="'+escapeHtml(test.id)+'"><option value="">Choose</option>'+choices.map(function(choice){return '<option value="'+escapeHtml(choice)+'"'+(choice===test.correctAnswer?' selected':'')+'>'+escapeHtml(choice)+'</option>'}).join('')+'</select></label></div><label class="sim-test-image-input">Reaction image '+(test.image?'<img src="'+escapeHtml(test.image)+'" alt="Saved '+escapeHtml(test.name)+' reaction">':'<span class="sim-empty-image">No image uploaded</span>')+'<input type="file" accept="image/*" data-sim-test-upload="'+escapeHtml(test.id)+'"></label>'+(test.image?'<button type="button" data-sim-action="remove-test-image" data-sim-test-id="'+escapeHtml(test.id)+'">Remove image</button>':'')+'</div>';
     }).join('');
-    host.innerHTML='<div class="sim-progress" aria-label="Case progress">'+Array.from({length:lastStage+1},function(_,i){return '<span class="'+(i<=stage?'done':'')+'"></span>'}).join('')+'</div><div class="sim-stage'+(visual?'':' no-visual')+'"><div><span class="sim-eyebrow">'+eyebrow+'</span><h2>'+escapeHtml(title)+'</h2>'+(copy?'<p>'+escapeHtml(copy)+'</p>':'')+question+reveal+(simulationMessage?'<p class="sim-feedback" role="status">'+escapeHtml(simulationMessage)+'</p>':'')+(config.note&&stage===0?'<p>'+escapeHtml(config.note)+'</p>':'')+'</div>'+(visual?'<div class="sim-visual">'+visual+'</div>':'')+'</div><div class="sim-actions"><button type="button" data-sim-action="back"'+(stage===0?' disabled':'')+'>Back</button><button type="button" class="primary" data-sim-action="'+(stage===lastStage?simulationRevealed?'restart':'reveal':'next')+'">'+(stage===lastStage?simulationRevealed?'Restart case':'Reveal organism':'Continue')+'</button></div><div class="sim-admin"><h3>Edit this case</h3><div class="sim-admin-grid"><label>Specimen<select data-sim-field="specimen">'+options+'</select></label><label>Machine or setup step<input data-sim-field="machine" value="'+escapeHtml(config.machine||'')+'" placeholder="Uses Bench Workflow when blank"></label><label>Incubator step<input data-sim-field="incubator" value="'+escapeHtml(config.incubator||'')+'"></label><label>Agar type<input data-sim-field="agarType" value="'+escapeHtml(config.agarType||'')+'" placeholder="Enter type when known"></label><label>Case note<input data-sim-field="note" value="'+escapeHtml(config.note||'')+'" placeholder="Optional"></label></div><div class="sim-test-list"><h3>Test reactions</h3>'+testEditors+'<button type="button" data-sim-action="add-test">Add test</button></div><p>A test appears to learners after its name, observed reaction, answer choices, and correct interpretation are entered. Upload your own reaction image whenever ready.</p></div>';
+    host.innerHTML='<div class="sim-progress" aria-label="Case progress">'+Array.from({length:lastStage+1},function(_,i){return '<span class="'+(i<=stage?'done':'')+'"></span>'}).join('')+'</div><div class="sim-stage'+(visual?'':' no-visual')+'"><div><span class="sim-eyebrow">'+eyebrow+'</span><h2>'+escapeHtml(title)+'</h2>'+(copy?'<p>'+escapeHtml(copy)+'</p>':'')+question+reveal+(simulationMessage?'<p class="sim-feedback" role="status">'+escapeHtml(simulationMessage)+'</p>':'')+(config.note&&stage===0?'<p>'+escapeHtml(config.note)+'</p>':'')+'</div>'+(visual?'<div class="sim-visual">'+visual+'</div>':'')+'</div><div class="sim-actions"><button type="button" data-sim-action="back"'+(stage===0?' disabled':'')+'>Back</button><button type="button" class="primary" data-sim-action="'+(stage===lastStage?simulationRevealed?'restart':'reveal':'next')+'">'+(stage===lastStage?simulationRevealed?'Restart case':'Reveal organism':'Continue')+'</button></div><div class="sim-admin"><h3>Edit this case</h3><div class="sim-admin-grid"><label>Specimen<select data-sim-field="specimen">'+options+'</select></label><label>Machine or setup step<input data-sim-field="machine" value="'+escapeHtml(config.machine||'')+'" placeholder="Uses Bench Workflow when blank"></label><label>Incubator step<input data-sim-field="incubator" value="'+escapeHtml(config.incubator||'')+'"></label><label>Agar type<input data-sim-field="agarType" value="'+escapeHtml(config.agarType||'')+'" placeholder="Enter type when known"></label><label>Case note<input data-sim-field="note" value="'+escapeHtml(config.note||'')+'" placeholder="Optional"></label></div><div class="sim-test-list"><h3>Agar plate observations</h3>'+agarEditors+'<button type="button" data-sim-action="add-agar-observation">Add plate feature</button></div><p>Enter the dropdown choices and accepted answers for each feature. You can accept more than one color or appearance.</p><div class="sim-test-list"><h3>Test reactions</h3>'+testEditors+'<button type="button" data-sim-action="add-test">Add test</button></div><p>A test appears to learners after its name, observed reaction, answer choices, and correct interpretation are entered. Upload your own reaction image whenever ready.</p></div>';
   }
   function renderAll(){var recoveredImages=restoreOrganismImages(state);if(restoreSimulationTestImages(state))recoveredImages=true;if(window.microBenchSetAdmin)window.microBenchSetAdmin(editMode);document.body.classList.toggle('admin-mode',editMode);Object.keys(state.tables).forEach(renderTable);renderResourceCards();renderCharts();renderVisualAids();renderBodySiteDiagram();renderSiteWorkups();renderExportOptions();renderSimulation();document.body.classList.toggle('admin-mode',editMode);if(recoveredImages&&isAdmin){touchState();saveLocal(true);scheduleSave()}}
   function setEditMode(on){if(on&&!isAdmin){toggleAdminLogin();return}if(!on)collectVisibleState();editMode=!!on;document.body.classList.toggle('admin-mode',editMode);renderAll()}
@@ -6261,12 +6292,14 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
   document.getElementById('microSimulation').addEventListener('click',function(event){
     var button=event.target.closest('[data-sim-action]');if(!button)return;
     var action=button.dataset.simAction;
-    if(['add-test','remove-test','remove-test-image'].includes(action)){
+    if(['add-test','remove-test','remove-test-image','add-agar-observation','remove-agar-observation'].includes(action)){
       if(!isAdmin||!editMode)return;
-      var config=simulationCase();config.tests=config.tests||[];
+      var config=simulationCase();config.tests=config.tests||[];config.agarObservations=config.agarObservations||[];
       if(action==='add-test')config.tests.push({id:uid('simtest'),name:'',observation:'',answerOptions:'Positive, Negative',correctAnswer:'',image:''});
       if(action==='remove-test'){config.tests=config.tests.filter(function(test){return test.id!==button.dataset.simTestId});delete simulationTestImageBackup[button.dataset.simTestId];writeSimulationTestImageBackup()}
       if(action==='remove-test-image'){var test=simulationTestById(button.dataset.simTestId);if(test)test.image='';delete simulationTestImageBackup[button.dataset.simTestId];writeSimulationTestImageBackup()}
+      if(action==='add-agar-observation')config.agarObservations.push({id:uid('agar'),name:'',answerOptions:'',correctAnswers:''});
+      if(action==='remove-agar-observation')config.agarObservations=config.agarObservations.filter(function(item){return item.id!==button.dataset.simAgarId});
       touchState();saveLocal(true);scheduleSave();renderSimulation();return;
     }
     simulationMessage='';
@@ -6275,20 +6308,23 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
       var tests=simulationReadyTests(simulationCase()),lastStage=3+tests.length;
       var required=simulationStep===1?'gram':simulationStep>=3&&simulationStep<lastStage?'test:'+tests[simulationStep-3].id:'';
       var answered=required==='gram'?simulationAnswers.gram:required.indexOf('test:')===0?simulationAnswers.tests[required.slice(5)]:true;
-      if(required&&!answered)simulationMessage='Choose an answer to continue.';
+      var agarMissing=simulationStep===2&&simulationReadyAgar(simulationCase()).some(function(item){return !simulationAnswers.agar[item.id]});
+      if(agarMissing)simulationMessage='Choose an answer for each plate observation to continue.';
+      else if(required&&!answered)simulationMessage='Choose an answer to continue.';
       else simulationStep=Math.min(lastStage,simulationStep+1);
     }
     if(action==='reveal'){
       if(!simulationAnswers.organism)simulationMessage='Choose an organism first.';
       else simulationRevealed=true;
     }
-    if(action==='restart'){simulationStep=0;simulationAnswers={gram:'',tests:{},organism:''};simulationRevealed=false}
+    if(action==='restart'){simulationStep=0;simulationAnswers={gram:'',agar:{},tests:{},organism:''};simulationRevealed=false}
     renderSimulation();
   });
   document.getElementById('microSimulation').addEventListener('change',function(event){
     var answer=event.target.dataset.simAnswer;
-    if(answer&&(answer==='gram'||answer==='organism'||answer.indexOf('test:')===0)){
+    if(answer&&(answer==='gram'||answer==='organism'||answer.indexOf('test:')===0||answer.indexOf('agar:')===0)){
       if(answer.indexOf('test:')===0)simulationAnswers.tests[answer.slice(5)]=event.target.value;
+      else if(answer.indexOf('agar:')===0)simulationAnswers.agar[answer.slice(5)]=event.target.value;
       else simulationAnswers[answer]=event.target.value;
       simulationMessage='';
       if(simulationRevealed)renderSimulation();
@@ -6317,6 +6353,13 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
       var selectedTest=simulationTestById(event.target.dataset.simTestId);if(!selectedTest)return;
       selectedTest[testField]=event.target.value;
       if(testField==='answerOptions'&&!simulationChoices(selectedTest).includes(selectedTest.correctAnswer))selectedTest.correctAnswer='';
+      touchState();saveLocal(true);scheduleSave();renderSimulation();return;
+    }
+    var agarField=event.target.dataset.simAgarField;
+    if(agarField){
+      if(!isAdmin||!editMode||!['name','answerOptions','correctAnswers'].includes(agarField))return;
+      var selectedAgar=simulationAgarById(event.target.dataset.simAgarId);if(!selectedAgar)return;
+      selectedAgar[agarField]=event.target.value;
       touchState();saveLocal(true);scheduleSave();renderSimulation();return;
     }
     var field=event.target.dataset.simField;
