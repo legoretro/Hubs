@@ -303,6 +303,20 @@ body.admin-mode #resources .micro-resource-grid{display:none}
 .hub-save-warning button{margin-left:10px;border:1px solid #9d7522;border-radius:999px;background:#fff;color:#664500;padding:5px 12px;font:700 12px Arial,sans-serif;cursor:pointer}
 .admin-backup-btn{display:none}.admin-mode .admin-backup-btn{display:inline-flex}
 @media print{.hub-save-warning,.admin-backup-btn{display:none!important}}
+.normal-location-select{display:none;width:100%;min-width:150px;border:1px solid rgba(26,122,94,.35);border-radius:7px;background:#fff;color:var(--ink);padding:6px 7px;font-size:12px;font-weight:700}
+.admin-mode .normal-location-select{display:block}.admin-mode .normal-location-view{display:none}
+#overview .overview-body-map-layout{display:block}
+#overview .body-map-figure.image-map{width:100%;max-width:1040px;height:620px;min-height:0!important;margin:0 auto}
+#overview .body-site-association-map{width:100%;height:100%;min-height:0!important;max-width:1040px;margin:0 auto}
+#overview .body-site-association-map .body-map-image{width:30%;max-width:285px;height:auto;max-height:88%;top:50%}
+#overview .body-site-callout{position:absolute;left:var(--x);top:var(--y);width:var(--w,29%);max-height:18%;overflow:auto;padding:7px 9px;border-left-width:5px;box-shadow:0 4px 12px rgba(14,70,55,.08)}
+#overview .body-site-callout h4{font-size:12px;line-height:1.1;margin-bottom:3px}
+#overview .body-site-callout ul{font-size:10px;line-height:1.12;padding-left:14px}
+#overview .body-site-callout.compact ul{font-size:9.4px}
+#overview .body-site-callout.long ul{columns:2;column-gap:8px}
+#overview .body-site-lines{display:block}
+@media(max-width:900px){#overview .body-map-figure.image-map{height:auto;min-height:0!important}#overview .body-site-association-map{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:290px 8px 8px;height:auto;min-height:0!important}#overview .body-site-association-map .body-map-image{position:absolute;left:50%;top:8px;transform:translateX(-50%);width:auto;max-width:250px;max-height:270px;height:270px}#overview .body-site-callout{position:relative;left:auto;top:auto;width:auto;max-height:none;overflow:visible;margin:0}#overview .body-site-callout.long ul{columns:1}#overview .body-site-lines,#overview .body-site-association-map .body-hotspot{display:none!important}}
+@media(max-width:550px){#overview .body-site-association-map{grid-template-columns:1fr}}
 </style>
 <link rel="stylesheet" href="shared/micro-bench-flow.css?v=20261202c">
 </head>
@@ -603,15 +617,15 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
   var SIMPLE_NOTE_COLOR_NAMES=['Sticky yellow','Soft blue','Soft green','Soft lilac','Soft pink','Soft gold','Soft gray','White','Mint','Gram + lilac'];
   var SIMPLE_CHART_SITE_WORKUP_MAP={blood_cultures:'blood',csf:'csf',other_body_fluids:'sterile_fluids',respiratory_cultures:'respiratory',ear_eye_cultures:'ear_eye',urine_cultures:'urine',genital_culture:'genital',wound_cultures:'wound',stool_cultures:'stool'};
   var BODY_SITE_DIAGRAM_ITEMS=[
-    {site:'csf',label:'Brain / CSF',klass:'csf',x:'2.1%',y:'2%',w:'29.5%',line:'31,9 42,9 49,24'},
-    {site:'respiratory',label:'Respiratory',klass:'respiratory',x:'2.1%',y:'23.4%',w:'29.5%',line:'31,31 42,31 49,37'},
-    {site:'sterile_fluids',label:'Other Body Fluids',klass:'fluids',x:'2.1%',y:'44.7%',w:'29.5%',line:'31,52 42,52 50,53'},
-    {site:'stool',label:'Stool',klass:'stool',x:'2.1%',y:'64.2%',w:'29.5%',line:'31,70 43,64 50,53'},
-    {site:'wound',label:'Wound',klass:'wound',x:'2.1%',y:'84.2%',w:'29.5%',line:'31,90 40,85 44,73'},
-    {site:'ear_eye',label:'Ear / Eye',klass:'ear-eye',x:'68.4%',y:'2%',w:'29.5%',line:'69,10 60,10 54,27'},
-    {site:'blood',label:'Blood',klass:'blood',x:'68.4%',y:'24.8%',w:'29.5%',line:'69,33 59,35 52,44'},
-    {site:'urine',label:'Urine',klass:'urine',x:'68.4%',y:'50.3%',w:'29.5%',line:'69,58 60,58 52,56'},
-    {site:'genital',label:'Genital',klass:'genital',x:'68.4%',y:'74.2%',w:'29.5%',line:'69,80 60,72 52,64'}
+    {site:'csf',label:'Brain / CSF',klass:'csf',x:'2%',y:'2%',w:'29%',line:'31,8 41,8 49,23'},
+    {site:'respiratory',label:'Respiratory',klass:'respiratory',x:'2%',y:'21%',w:'29%',line:'31,27 41,27 49,39'},
+    {site:'sterile_fluids',label:'Other Body Fluids',klass:'fluids',x:'2%',y:'40%',w:'29%',line:'31,46 41,46 49,52'},
+    {site:'stool',label:'Stool',klass:'stool',x:'2%',y:'59%',w:'29%',line:'31,65 41,65 50,58'},
+    {site:'wound',label:'Wound',klass:'wound',x:'2%',y:'78%',w:'29%',line:'31,84 40,84 44,72'},
+    {site:'ear_eye',label:'Ear / Eye',klass:'ear-eye',x:'69%',y:'2%',w:'29%',line:'69,8 59,8 53,25'},
+    {site:'blood',label:'Blood',klass:'blood',x:'69%',y:'25%',w:'29%',line:'69,31 59,31 51,45'},
+    {site:'urine',label:'Urine',klass:'urine',x:'69%',y:'50%',w:'29%',line:'69,56 59,56 51,62'},
+    {site:'genital',label:'Genital',klass:'genital',x:'69%',y:'75%',w:'29%',line:'69,81 59,75 51,70'}
   ];
   var SIMPLE_FONT_OPTIONS=[
     {id:'georgia',label:'Georgia',stack:'Georgia,"Times New Roman",serif'},
@@ -2192,6 +2206,10 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     document.querySelectorAll('[data-action="edit-cell"]').forEach(function(el){
       saveTaxonomyCell(el);
     });
+    document.querySelectorAll('[data-action="normal-location-select"]').forEach(function(el){
+      var table=findTable(el.dataset.table),row=table&&table.rows.find(function(item){return item.id===el.dataset.row});
+      if(row){if(!row.cells)row.cells={};row.cells[el.dataset.col]=el.value}
+    });
     document.querySelectorAll('[data-action="edit-col"]').forEach(function(el){
       var table=findTable(el.dataset.table);if(!table)return;
       var col=table.columns.find(function(item){return item.id===el.dataset.col});
@@ -2432,6 +2450,18 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
   }
   function taxonomyTableTitle(table,domain){return (table.title||'Organisms')+(domain?' (domain: '+domain+')':'')}
   function taxonomyTheme(id){return id==='gram_positive'?'taxon-theme-positive':id==='gram_negative'?'taxon-theme-negative':'taxon-theme-other'}
+  function normalLocationOptions(current){
+    var mapLabels=BODY_SITE_DIAGRAM_ITEMS.map(function(item){return item.label});
+    var saved=[];
+    Object.keys(state.tables||{}).forEach(function(id){
+      var table=state.tables[id],col=table.columns.find(function(item){return item.label==='Normal location in body'});
+      if(col)table.rows.forEach(function(row){var value=normalizeCellText(row.cells&&row.cells[col.id]).trim();if(value&&!mapLabels.includes(value)&&!saved.includes(value))saved.push(value)});
+    });
+    if(current&&!mapLabels.includes(current)&&!saved.includes(current))saved.push(current);
+    saved.sort(function(a,b){return a.localeCompare(b)});
+    function option(value){return '<option value="'+escapeHtml(value)+'"'+(current===value?' selected':'')+'>'+escapeHtml(value)+'</option>'}
+    return '<option value=""'+(!current?' selected':'')+'>Choose a location</option><optgroup label="Body map locations">'+mapLabels.map(option).join('')+'</optgroup>'+(saved.length?'<optgroup label="Saved locations">'+saved.map(option).join('')+'</optgroup>':'')+'<option value="__add_location__">Add a location…</option>';
+  }
   function saveTaxonomyCell(el){
     var table=findTable(el.dataset.table);if(!table)return;
     var value=normalizeCellText(el.innerHTML);
@@ -2467,6 +2497,10 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
         if(hasGenus&&col.label==='Family'){
           var familyCell=familyGroup?'<td class="taxon-family-cell" rowspan="'+familyGroup.span+'"><div class="cell-text" contenteditable="'+editMode+'" data-table="'+id+'" data-row="'+row.id+'" data-col="'+col.id+'" data-family-start="'+index+'" data-family-span="'+familyGroup.span+'" data-action="edit-cell">'+cellDisplayHtml(value)+'</div></td>':'';
           return familyCell+genusCell;
+        }
+        if(col.label==='Normal location in body'){
+          var normal=normalizeCellText(value).trim();
+          return '<td class="normal-location-cell"><span class="normal-location-view">'+cellDisplayHtml(value)+'</span><select class="normal-location-select" aria-label="Normal location for '+escapeHtml(row.cells&&row.cells[organismNameColumn(table).id]||'organism')+'" data-action="normal-location-select" data-table="'+id+'" data-row="'+row.id+'" data-col="'+col.id+'" data-previous="'+escapeHtml(normal)+'">'+normalLocationOptions(normal)+'</select></td>'+(colIndex===familyIndex?genusCell:'');
         }
         if(col.type==='image'){
           var img=value?'<img class="image-preview" src="'+escapeHtml(value)+'" alt="uploaded image" title="Click to zoom" data-action="zoom-table-image" data-table="'+escapeHtml(id)+'" data-row="'+escapeHtml(row.id)+'" data-col="'+escapeHtml(col.id)+'"/>':'<div class="empty-image">Blank</div>';
@@ -4675,12 +4709,49 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     });
     return names;
   }
+  function bodyMapSitesForNormalLocation(value){
+    var location=normalizeCellText(value||'').trim().toLowerCase();
+    if(!location||location==='—')return [];
+    var exact=BODY_SITE_DIAGRAM_ITEMS.find(function(item){return item.label.toLowerCase()===location});
+    if(exact)return [exact.site];
+    var aliases={
+      'brain':'csf','csf':'csf',
+      'respiratory':'respiratory','mouth':'respiratory','throat':'respiratory','nasopharynx':'respiratory','anterior nares':'respiratory','upper airway':'respiratory',
+      'other body fluids':'sterile_fluids','body fluids':'sterile_fluids',
+      'stool':'stool','intestine':'stool','colon':'stool','gi tract':'stool',
+      'wound':'wound','skin':'wound','perineal skin':'wound',
+      'ear':'ear_eye','eye':'ear_eye','ear/eye':'ear_eye',
+      'blood':'blood','urine':'urine','urinary tract':'urine',
+      'genital':'genital','genital tract':'genital','vagina':'genital'
+    };
+    var sites=[];
+    location.split(/\s*\/\s*|\s*,\s*|\s*;\s*/).forEach(function(part){
+      var site=aliases[part.trim()];
+      if(site&&!sites.includes(site))sites.push(site);
+    });
+    return sites;
+  }
+  function normalLocationTableNames(siteId){
+    var names=[];
+    Object.keys(state.tables||{}).forEach(function(id){
+      var table=state.tables[id],normalCol=table.columns.find(function(col){return col.label==='Normal location in body'});
+      if(!normalCol)return;
+      var nameCol=organismNameColumn(table);
+      table.rows.forEach(function(row){
+        if(!bodyMapSitesForNormalLocation(row.cells&&row.cells[normalCol.id]).includes(siteId))return;
+        var name=cleanBodyDiagramOrganismName(row.cells&&row.cells[nameCol.id]);
+        if(name&&!names.some(function(existing){return siteOrgLooksSame(existing,name)}))names.push(name);
+      });
+    });
+    return names.sort(function(a,b){return a.localeCompare(b)});
+  }
   function bodySiteDiagramHtml(printMode){
     var lineHtml=BODY_SITE_DIAGRAM_ITEMS.map(function(item){
       return '<polyline points="'+escapeHtml(item.line)+'"></polyline>';
     }).join('');
     var callouts=BODY_SITE_DIAGRAM_ITEMS.map(function(item){
       var names=String(state.bodyMapEntries&&state.bodyMapEntries[item.site]||'').split(/[,\n]/).map(function(name){return name.trim()}).filter(Boolean);
+      normalLocationTableNames(item.site).forEach(function(name){if(!names.some(function(existing){return siteOrgLooksSame(existing,name)}))names.push(name)});
       var cls='body-site-callout '+escapeHtml(item.klass||'')+(names.length>7?' long':'')+(names.length>10?' compact':'')+(names.length?'':' empty');
       var list=names.map(function(name){return '<li>'+escapeHtml(name)+'</li>'}).join('');
       return '<aside class="'+cls+'" style="--x:'+escapeHtml(item.x)+';--y:'+escapeHtml(item.y)+';--w:'+escapeHtml(item.w||'260px')+'"><h4>'+escapeHtml(item.label)+'</h4><ul>'+list+'</ul></aside>';
@@ -5519,6 +5590,23 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
   document.addEventListener('change',async function(e){
     var input=e.target;
     if(input.dataset.action==='restore-hub-backup'){await restoreHubBackup(input.files&&input.files[0]);input.value='';return}
+    if(input.dataset.action==='normal-location-select'){
+      if(!isAdmin||!editMode)return;
+      var chosen=input.value;
+      if(chosen==='__add_location__'){
+        chosen=window.prompt('Normal location in body:', '')||'';
+        chosen=normalizeCellText(chosen).trim();
+        if(!chosen){input.value=input.dataset.previous||'';return}
+        var custom=document.createElement('option');custom.value=chosen;custom.textContent=chosen;
+        input.add(custom,input.options[input.options.length-1]);input.value=chosen;
+      }
+      var normalTable=findTable(input.dataset.table),normalRow=normalTable&&normalTable.rows.find(function(item){return item.id===input.dataset.row});
+      if(!normalRow)return;
+      normalRow.cells[input.dataset.col]=chosen;
+      input.dataset.previous=chosen;
+      var label=input.closest('td').querySelector('.normal-location-view');if(label)label.textContent=chosen;
+      saveDraft();renderBodySiteDiagram();return;
+    }
     if(input.dataset.action==='visual-aid-upload'){
       if(!isAdmin||!editMode)return;
       var page=state.visualAidPages&&state.visualAidPages[activeVisualAidPage];
