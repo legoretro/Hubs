@@ -262,6 +262,12 @@ body:not(.admin-mode) .body-map-inputs{display:none}
 .media-tests-tab{border:1px solid rgba(26,122,94,.4);border-radius:999px;padding:9px 20px;background:#fff;color:var(--deep);font-weight:800;font-size:14px;cursor:pointer}
 .media-tests-tab.active{background:var(--green);color:#fff}
 #mediaTests[data-view="media"] .tests-card,#mediaTests[data-view="tests"] .media-card{display:none}
+.other-mini-tabs{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:0 auto 18px;max-width:1120px}
+.other-mini-tab{border:1.5px solid rgba(26,122,94,.42);border-radius:999px;padding:8px 13px;background:#fff;color:var(--deep);font:800 12px/1.2 Arial,sans-serif;cursor:pointer}
+.other-mini-tab:hover,.other-mini-tab:focus-visible{background:var(--pale);border-color:var(--green)}
+.other-mini-tab.active{background:var(--green);border-color:var(--green);color:#fff}
+.overview-life-link{display:inline-flex;align-items:center;justify-content:center;margin-top:8px;padding:9px 17px;border:1.5px solid var(--green);border-radius:999px;background:#fff;color:var(--deep);font:800 14px Arial,sans-serif;text-decoration:none;box-shadow:0 4px 12px rgba(14,70,55,.08)}
+.overview-life-link:hover,.overview-life-link:focus-visible{background:var(--mint)}
 #resources>.grid{display:block}
 #resources .micro-resource-grid{display:grid;width:100%;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:14px}
 #resources .micro-resource-card{padding:17px 19px;border:1px solid rgba(26,122,94,.24);border-left:4px solid var(--green);border-radius:14px;background:#fff;box-shadow:0 5px 15px rgba(14,70,55,.06)}
@@ -303,8 +309,12 @@ body.admin-mode #resources .micro-resource-grid{display:none}
 .hub-save-warning button{margin-left:10px;border:1px solid #9d7522;border-radius:999px;background:#fff;color:#664500;padding:5px 12px;font:700 12px Arial,sans-serif;cursor:pointer}
 .admin-backup-btn{display:none}.admin-mode .admin-backup-btn{display:inline-flex}
 @media print{.hub-save-warning,.admin-backup-btn{display:none!important}}
-.normal-location-select{display:none;width:100%;min-width:150px;border:1px solid rgba(26,122,94,.35);border-radius:7px;background:#fff;color:var(--ink);padding:6px 7px;font-size:12px;font-weight:700}
-.admin-mode .normal-location-select{display:block}.admin-mode .normal-location-view{display:none}
+.normal-location-view span{display:block}.normal-location-picker{display:none;min-width:170px;color:var(--ink);font:700 12px Arial,sans-serif}
+.admin-mode .normal-location-picker{display:block}.admin-mode .normal-location-view{display:none}
+.normal-location-picker summary{cursor:pointer;border:1px solid rgba(26,122,94,.35);border-radius:7px;background:#fff;padding:7px 9px;line-height:1.3}
+.normal-location-menu{max-height:260px;overflow:auto;margin-top:4px;padding:8px;border:1px solid rgba(26,122,94,.28);border-radius:8px;background:#fff;box-shadow:0 5px 14px rgba(14,70,55,.1)}
+.normal-location-menu h4{margin:6px 0 4px;color:var(--deep);font:800 11px Arial,sans-serif}.normal-location-menu label{display:flex;align-items:center;gap:7px;padding:4px 2px;cursor:pointer;white-space:nowrap}.normal-location-menu input{accent-color:var(--green)}
+.normal-location-add{margin-top:7px;border:1px solid var(--green);border-radius:7px;background:var(--pale);color:var(--deep);padding:6px 8px;font:800 11px Arial,sans-serif;cursor:pointer}
 #overview .overview-body-map-layout{display:block}
 #overview .body-map-figure.image-map{width:100%;max-width:1040px;height:620px;min-height:0!important;margin:0 auto}
 #overview .body-site-association-map{width:100%;height:100%;min-height:0!important;max-width:1040px;margin:0 auto}
@@ -368,11 +378,7 @@ body.admin-mode #resources .micro-resource-grid{display:none}
     <button type="button" class="nav-tab active" data-section="overview">Overview</button>
     <button type="button" class="nav-tab" data-section="gramPositive">Gram Positive +</button>
     <button type="button" class="nav-tab" data-section="gramNegative">Gram Negative -</button>
-    <button type="button" class="nav-tab" data-section="fungi">Fungi</button>
-    <button type="button" class="nav-tab" data-section="acidFast">Acid-fast Organisms</button>
-    <button type="button" class="nav-tab" data-section="parasites">Parasites</button>
-    <button type="button" class="nav-tab" data-section="atypicalBacteria">Atypical / Gram-variable Bacteria</button>
-    <button type="button" class="nav-tab" data-section="virusesOther">Viruses / Other</button>
+    <button type="button" class="nav-tab" data-section="otherOrganisms">Other</button>
     <button type="button" class="nav-tab" data-section="mediaTests">Media & Tests</button>
     <button type="button" class="nav-tab" data-section="charts">Flowchart</button>
     <button type="button" class="nav-tab" data-section="benchWorkflow">Bench Workflow</button>
@@ -414,7 +420,7 @@ body.admin-mode #resources .micro-resource-grid{display:none}
 
 <main class="wrap">
   <section class="section active" id="overview">
-    <div class="hero"><h1>Microbiology Lab Hub</h1></div>
+    <div class="hero"><h1>Microbiology Lab Hub</h1><a class="overview-life-link" href="https://legoretro.github.io/MLS/Micro_Case_Room.html" target="_blank" rel="noopener noreferrer">Explore the Interactive Micro Life Tree ↗</a></div>
     <div class="lab-layout">
       <div class="lab-menu">
         <h3>Lab Bench</h3>
@@ -460,6 +466,13 @@ body.admin-mode #resources .micro-resource-grid{display:none}
 
   <section class="section" id="fungi">
     <div class="hero"><h1>Fungi</h1></div>
+    <div class="other-mini-tabs" id="otherMiniTabs" role="tablist" aria-label="Other organism groups">
+      <button type="button" class="other-mini-tab active" role="tab" data-other-tab="fungi" aria-controls="fungi" aria-selected="true">Fungi</button>
+      <button type="button" class="other-mini-tab" role="tab" data-other-tab="acidFast" aria-controls="acidFast" aria-selected="false">Acid-fast Organisms</button>
+      <button type="button" class="other-mini-tab" role="tab" data-other-tab="parasites" aria-controls="parasites" aria-selected="false">Parasites</button>
+      <button type="button" class="other-mini-tab" role="tab" data-other-tab="atypicalBacteria" aria-controls="atypicalBacteria" aria-selected="false">Atypical / Gram-variable Bacteria</button>
+      <button type="button" class="other-mini-tab" role="tab" data-other-tab="virusesOther" aria-controls="virusesOther" aria-selected="false">Viruses / Other</button>
+    </div>
     <div class="grid">
       <article class="card"><div class="card-title"><h2>Fungi</h2><span class="tag">Organisms</span></div><div class="table-tools" data-tools-for="other_fungi"></div><div class="table-slot" data-table-id="other_fungi"></div></article>
     </div>
@@ -2216,9 +2229,13 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     document.querySelectorAll('[data-action="edit-cell"]').forEach(function(el){
       saveTaxonomyCell(el);
     });
-    document.querySelectorAll('[data-action="normal-location-select"]').forEach(function(el){
+    document.querySelectorAll('.normal-location-picker').forEach(function(el){
       var table=findTable(el.dataset.table),row=table&&table.rows.find(function(item){return item.id===el.dataset.row});
-      if(row){if(!row.cells)row.cells={};row.cells[el.dataset.col]=el.value}
+      if(row){
+        if(!row.cells)row.cells={};
+        var selected=Array.from(el.querySelectorAll('input[type="checkbox"]:checked')).map(function(input){return input.value});
+        if(selected.length||splitNormalLocations(row.cells[el.dataset.col]).length)row.cells[el.dataset.col]=selected.join('; ');
+      }
     });
     document.querySelectorAll('[data-action="edit-col"]').forEach(function(el){
       var table=findTable(el.dataset.table);if(!table)return;
@@ -2460,17 +2477,31 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
   }
   function taxonomyTableTitle(table,domain){return (table.title||'Organisms')+(domain?' (domain: '+domain+')':'')}
   function taxonomyTheme(id){return id==='gram_positive'?'taxon-theme-positive':id==='gram_negative'?'taxon-theme-negative':'taxon-theme-other'}
+  function splitNormalLocations(value){return normalizeCellText(value||'').split(';').map(function(part){return part.trim()}).filter(function(part){return part&&part!=='—'})}
+  function normalLocationSummary(value){var locations=splitNormalLocations(value);return locations.length?locations.join(', '):'Choose locations'}
+  function normalLocationView(value){var locations=splitNormalLocations(value);return locations.length?locations.map(function(location){return '<span>'+escapeHtml(location)+'</span>'}).join(''):cellDisplayHtml(value)}
   function normalLocationOptions(current){
     var mapLabels=BODY_SITE_DIAGRAM_ITEMS.map(function(item){return item.label});
+    var selected=splitNormalLocations(current);
     var saved=[];
     Object.keys(state.tables||{}).forEach(function(id){
       var table=state.tables[id],col=table.columns.find(function(item){return item.label==='Normal location in body'});
-      if(col)table.rows.forEach(function(row){var value=normalizeCellText(row.cells&&row.cells[col.id]).trim();if(value&&!mapLabels.includes(value)&&!saved.includes(value))saved.push(value)});
+      if(col)table.rows.forEach(function(row){splitNormalLocations(row.cells&&row.cells[col.id]).forEach(function(value){if(!mapLabels.includes(value)&&!saved.includes(value))saved.push(value)})});
     });
-    if(current&&!mapLabels.includes(current)&&!saved.includes(current))saved.push(current);
+    selected.forEach(function(value){if(!mapLabels.includes(value)&&!saved.includes(value))saved.push(value)});
     saved.sort(function(a,b){return a.localeCompare(b)});
-    function option(value){return '<option value="'+escapeHtml(value)+'"'+(current===value?' selected':'')+'>'+escapeHtml(value)+'</option>'}
-    return '<option value=""'+(!current?' selected':'')+'>Choose a location</option><optgroup label="Body map locations">'+mapLabels.map(option).join('')+'</optgroup>'+(saved.length?'<optgroup label="Saved locations">'+saved.map(option).join('')+'</optgroup>':'')+'<option value="__add_location__">Add a location…</option>';
+    function option(value){return '<label><input type="checkbox" data-action="normal-location-checkbox" value="'+escapeHtml(value)+'"'+(selected.includes(value)?' checked':'')+'>'+escapeHtml(value)+'</label>'}
+    return '<h4>Body map locations</h4>'+mapLabels.map(option).join('')+'<h4>Saved locations</h4><div class="normal-location-saved">'+saved.map(option).join('')+'</div><button type="button" class="normal-location-add" data-action="normal-location-add">Add a location…</button>';
+  }
+  function saveNormalLocationPicker(picker){
+    var table=findTable(picker.dataset.table),row=table&&table.rows.find(function(item){return item.id===picker.dataset.row});
+    if(!row)return;
+    var chosen=Array.from(picker.querySelectorAll('input[type="checkbox"]:checked')).map(function(input){return input.value});
+    var value=Array.from(new Set(chosen)).join('; ');
+    if(!row.cells)row.cells={};row.cells[picker.dataset.col]=value;
+    picker.querySelector('summary').textContent=normalLocationSummary(value);
+    var view=picker.closest('td').querySelector('.normal-location-view');if(view)view.innerHTML=normalLocationView(value);
+    saveDraft();renderBodySiteDiagram();
   }
   function saveTaxonomyCell(el){
     var table=findTable(el.dataset.table);if(!table)return;
@@ -2510,7 +2541,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
         }
         if(col.label==='Normal location in body'){
           var normal=normalizeCellText(value).trim();
-          return '<td class="normal-location-cell"><span class="normal-location-view">'+cellDisplayHtml(value)+'</span><select class="normal-location-select" aria-label="Normal location for '+escapeHtml(row.cells&&row.cells[organismNameColumn(table).id]||'organism')+'" data-action="normal-location-select" data-table="'+id+'" data-row="'+row.id+'" data-col="'+col.id+'" data-previous="'+escapeHtml(normal)+'">'+normalLocationOptions(normal)+'</select></td>'+(colIndex===familyIndex?genusCell:'');
+          return '<td class="normal-location-cell"><span class="normal-location-view">'+normalLocationView(value)+'</span><details class="normal-location-picker" data-table="'+escapeHtml(id)+'" data-row="'+escapeHtml(row.id)+'" data-col="'+escapeHtml(col.id)+'"><summary aria-label="Normal locations for '+escapeHtml(row.cells&&row.cells[organismNameColumn(table).id]||'organism')+'">'+escapeHtml(normalLocationSummary(normal))+'</summary><div class="normal-location-menu">'+normalLocationOptions(normal)+'</div></details></td>'+(colIndex===familyIndex?genusCell:'');
         }
         if(col.type==='image'){
           var img=value?'<img class="image-preview" src="'+escapeHtml(value)+'" alt="uploaded image" title="Click to zoom" data-action="zoom-table-image" data-table="'+escapeHtml(id)+'" data-row="'+escapeHtml(row.id)+'" data-col="'+escapeHtml(col.id)+'"/>':'<div class="empty-image">Blank</div>';
@@ -4762,11 +4793,12 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
       if(!normalCol)return;
       var nameCol=organismNameColumn(table);
       table.rows.forEach(function(row){
-        var location=normalizeCellText(row.cells&&row.cells[normalCol.id]).trim();
-        if(!location||location==='—'||bodyMapSitesForNormalLocation(location).length)return;
         var name=cleanBodyDiagramOrganismName(row.cells&&row.cells[nameCol.id]);
-        var label=location+' — '+name;
-        if(name&&!names.includes(label))names.push(label);
+        splitNormalLocations(row.cells&&row.cells[normalCol.id]).forEach(function(location){
+          if(bodyMapSitesForNormalLocation(location).length)return;
+          var label=location+' — '+name;
+          if(name&&!names.includes(label))names.push(label);
+        });
       });
     });
     return names.sort(function(a,b){return a.localeCompare(b)});
@@ -5047,7 +5079,24 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
   window.toggleAdminLogin=function(){if(isAdmin){exitAdmin();return}document.getElementById('adminModal').classList.add('visible');setTimeout(function(){document.getElementById('adminPwInput').focus()},80)};
   window.attemptLogin=async function(){var h=await hashString(document.getElementById('adminPwInput').value);if(h===PASS_HASH){isAdmin=true;if(syncPresence)syncPresence.setAdminMode(true);document.getElementById('adminBadge').classList.add('visible');closeModal();setEditMode(true);updateOnlineSaveWarning();if(Object.keys(imageBackup).some(function(id){return ['media','gram'].some(function(field){return imageBackup[id][field]&&imageBackup[id][field].pending})}))scheduleSave();showToast('Unlocked')}else{document.getElementById('adminErr').textContent='Incorrect password.';document.getElementById('adminPwInput').value=''}};
   window.closeModal=function(){document.getElementById('adminModal').classList.remove('visible');document.getElementById('adminErr').textContent='';document.getElementById('adminPwInput').value=''};
-  window.showSection=function(id){if(id==='otherOrganisms')id='fungi';document.querySelectorAll('.section').forEach(function(sec){sec.classList.toggle('active',sec.id===id)});document.querySelectorAll('.nav-tab').forEach(function(tab){tab.classList.toggle('active',tab.dataset.section===id)});if(id==='overview')renderBodySiteDiagram();if(id==='charts'||id==='benchWorkflow'){renderCharts();scheduleSimpleFlowFit()}if(id==='bodySites')renderSiteWorkups();if(id==='simulation')renderSimulation();if(syncPresence)syncPresence.setSection(id)};
+  var otherSectionIds=['fungi','acidFast','parasites','atypicalBacteria','virusesOther'],activeOtherSection='fungi';
+  window.showSection=function(id){
+    if(id==='otherOrganisms')id=activeOtherSection;
+    var isOther=otherSectionIds.includes(id);
+    if(isOther){
+      activeOtherSection=id;
+      var miniTabs=document.getElementById('otherMiniTabs'),section=document.getElementById(id);
+      if(miniTabs&&section&&miniTabs.parentElement!==section)section.querySelector('.hero').after(miniTabs);
+      if(miniTabs)miniTabs.querySelectorAll('[data-other-tab]').forEach(function(tab){var selected=tab.dataset.otherTab===id;tab.classList.toggle('active',selected);tab.setAttribute('aria-selected',String(selected))});
+    }
+    document.querySelectorAll('.section').forEach(function(sec){sec.classList.toggle('active',sec.id===id)});
+    document.querySelectorAll('.nav-tab').forEach(function(tab){tab.classList.toggle('active',tab.dataset.section===id||(isOther&&tab.dataset.section==='otherOrganisms'))});
+    if(id==='overview')renderBodySiteDiagram();
+    if(id==='charts'||id==='benchWorkflow'){renderCharts();scheduleSimpleFlowFit()}
+    if(id==='bodySites')renderSiteWorkups();
+    if(id==='simulation')renderSimulation();
+    if(syncPresence)syncPresence.setSection(id);
+  };
   window.addEventListener('hashchange',function(){showSection(location.hash.replace(/^#/,'')||'overview')});
   document.addEventListener('pointerdown',function(e){
     if(!isAdmin||!editMode||!simpleFlowMoveMode||e.button!==0)return;
@@ -5092,6 +5141,22 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
   document.addEventListener('pointerup',finishSimpleMove);
   document.addEventListener('pointercancel',finishSimpleMove);
   document.addEventListener('click',function(e){
+    var locationAdd=e.target.closest('[data-action="normal-location-add"]');
+    if(locationAdd){
+      if(!isAdmin||!editMode)return;
+      var picker=locationAdd.closest('.normal-location-picker');if(!picker)return;
+      var chosen=normalizeCellText(window.prompt('Add a normal location in body:', '')||'').trim();if(!chosen)return;
+      var existing=Array.from(picker.querySelectorAll('input[data-action="normal-location-checkbox"]')).find(function(input){return input.value.toLowerCase()===chosen.toLowerCase()});
+      if(existing)existing.checked=true;
+      else{
+        var label=document.createElement('label'),checkbox=document.createElement('input');
+        checkbox.type='checkbox';checkbox.dataset.action='normal-location-checkbox';checkbox.value=chosen;checkbox.checked=true;
+        label.appendChild(checkbox);label.appendChild(document.createTextNode(chosen));
+        picker.querySelector('.normal-location-saved').appendChild(label);
+      }
+      saveNormalLocationPicker(picker);return;
+    }
+    var otherTab=e.target.closest('[data-other-tab]');if(otherTab){showSection(otherTab.dataset.otherTab);return}
     var mediaTab=e.target.closest('[data-media-view]');
     if(mediaTab){
       var mediaSection=document.getElementById('mediaTests');
@@ -5716,22 +5781,9 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
   document.addEventListener('change',async function(e){
     var input=e.target;
     if(input.dataset.action==='restore-hub-backup'){await restoreHubBackup(input.files&&input.files[0]);input.value='';return}
-    if(input.dataset.action==='normal-location-select'){
+    if(input.dataset.action==='normal-location-checkbox'){
       if(!isAdmin||!editMode)return;
-      var chosen=input.value;
-      if(chosen==='__add_location__'){
-        chosen=window.prompt('Normal location in body:', '')||'';
-        chosen=normalizeCellText(chosen).trim();
-        if(!chosen){input.value=input.dataset.previous||'';return}
-        var custom=document.createElement('option');custom.value=chosen;custom.textContent=chosen;
-        input.add(custom,input.options[input.options.length-1]);input.value=chosen;
-      }
-      var normalTable=findTable(input.dataset.table),normalRow=normalTable&&normalTable.rows.find(function(item){return item.id===input.dataset.row});
-      if(!normalRow)return;
-      normalRow.cells[input.dataset.col]=chosen;
-      input.dataset.previous=chosen;
-      var label=input.closest('td').querySelector('.normal-location-view');if(label)label.textContent=chosen;
-      saveDraft();renderBodySiteDiagram();return;
+      saveNormalLocationPicker(input.closest('.normal-location-picker'));return;
     }
     if(input.dataset.action==='visual-aid-upload'){
       if(!isAdmin||!editMode)return;
