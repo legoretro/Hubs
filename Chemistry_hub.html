@@ -375,6 +375,26 @@ html,body{max-width:100%;overflow-x:clip}
 #sec-tables .resource-table.assay-table th:not(:first-child),#sec-tables .resource-table.assay-table td:not(:first-child){width:auto}
 #sec-tables .resource-table.assay-table td{font-size:clamp(11px,1vw,16px)}
 @media(max-width:850px){#sec-tables .resource-table.assay-table,#sec-tables .resource-table.assay-table tbody,#sec-tables .resource-table.assay-table tr{display:block;width:100%}#sec-tables .resource-table.assay-table thead{display:none}#sec-tables .resource-table.assay-table tr{border-bottom:2px solid #b7ccda}#sec-tables .resource-table.assay-table td{display:grid;grid-template-columns:minmax(105px,32%) minmax(0,1fr);gap:10px;width:100%!important;border-right:0;font-size:14px}#sec-tables .resource-table.assay-table td::before{content:attr(data-label);font-weight:800;color:#31566c}#sec-tables .resource-table.assay-table td.row-action-cell{display:block}#sec-tables .resource-table.assay-table td.row-action-cell::before,#sec-tables .resource-table.assay-table .table-subsection-row td::before{content:none}#sec-tables .resource-table.assay-table .table-subsection-row td{display:block}}
+</style>
+<style id="raas-minimal-flow-style">
+.raas-flow{max-width:820px;margin:0 auto;padding:20px 24px 28px;background:#fff;color:#0b3558;font:600 17px/1.25 Georgia,"Times New Roman",serif;text-align:center}
+.raas-flow .raas-box{width:min(100%,340px);min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin:0 auto;padding:9px 14px;border:1.5px solid #1f74a8;border-radius:6px;background:#fff}
+.raas-flow .raas-box small{font:500 12px/1.2 Arial,sans-serif;color:#4c697a}
+.raas-flow .raas-trigger{background:#f4fbff;font-weight:700}
+.raas-flow .raas-result{background:#f4fbff;font-weight:700}
+.raas-flow .raas-arrow{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:35px;color:#1f74a8;font:600 12px/1.15 Arial,sans-serif}
+.raas-flow .raas-arrow span{color:#416478}
+.raas-flow .raas-arrow b{font:500 27px/.85 Arial,sans-serif;color:#1f74a8}
+.raas-flow .raas-branches{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:29px auto 0;padding-top:29px}
+.raas-flow .raas-branches::before{content:"";position:absolute;top:0;left:25%;right:25%;height:0;border-top:1.5px solid #1f74a8}
+.raas-flow .raas-branches::after{content:"";position:absolute;top:-29px;left:50%;height:29px;border-left:1.5px solid #1f74a8}
+.raas-flow .raas-branch{position:relative;min-width:0;padding-top:10px}
+.raas-flow .raas-branch::before{content:"";position:absolute;top:-29px;left:50%;height:31px;border-left:1.5px solid #1f74a8}
+.raas-flow .raas-branch::after{content:"▼";position:absolute;top:-3px;left:50%;transform:translateX(-50%);color:#1f74a8;font:10px Arial,sans-serif}
+.raas-flow .raas-branch .raas-box{width:100%}
+.raas-flow .raas-branch .raas-arrow{min-height:30px}
+@media(max-width:600px){.raas-flow{padding:15px 8px 22px;font-size:14px}.raas-flow .raas-box{padding:7px 8px;min-height:48px}.raas-flow .raas-branches{gap:12px}.raas-flow .raas-branch .raas-box{font-size:13px}.raas-flow .raas-box small{font-size:11px}}
+@media print{.raas-flow{max-width:100%;padding:4px 8px;font-size:13px}.raas-flow .raas-box{min-height:37px;padding:5px 8px}.raas-flow .raas-arrow{min-height:23px}.raas-flow .raas-arrow b{font-size:21px}.raas-flow .raas-branches{margin-top:22px;padding-top:20px}.raas-flow .raas-branches::after{top:-22px;height:22px}.raas-flow .raas-branch::before{top:-20px;height:22px}.raas-flow .raas-branch .raas-arrow{min-height:22px}}
 </style></head>
 <body class="intro-active">
 <div id="intro">
@@ -883,9 +903,9 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
         'Uterine contractions propagate > Posterior pituitary > Oxytocin (peptide) > Uterus > More uterine contractions',
         'Suckling stimulus > Posterior pituitary > Oxytocin (peptide) > Breast > Milk letdown'
       ],links:[]},
-      {id:'raas-aldosterone-axis',title:'RAAS / Aldosterone',organ:'Low blood pressure or low blood volume',note:'Low pressure/volume triggers renin, angiotensin II, zona glomerulosa aldosterone, then kidney retention.',nodeMeta:{},paths:[
-        'Low blood pressure or low blood volume > Kidneys > Renin (peptide) > Angiotensinogen > Angiotensin I > ACE: lungs and vascular endothelium > Angiotensin II > Adrenal glands > Zona glomerulosa > Aldosterone (steroid) > Kidneys > Sodium and water retention',
-        'Low blood pressure or low blood volume > Kidneys > Renin (peptide) > Angiotensinogen > Angiotensin I > ACE: lungs and vascular endothelium > Angiotensin II > Direct effector: vasoconstriction'
+      {id:'raas-aldosterone-axis',title:'RAAS / Aldosterone',organ:'Low blood pressure or low blood volume',note:'Renin and ACE form angiotensin II; vasoconstriction and aldosterone raise blood pressure and volume.',nodeMeta:{},paths:[
+        'Low blood pressure or low blood volume > Kidneys release renin > Renin converts liver angiotensinogen to angiotensin I > ACE converts angiotensin I to angiotensin II (lungs and vascular endothelium) > Angiotensin II > Adrenal cortex (zona glomerulosa) > Aldosterone (steroid) > Kidneys retain sodium and water > Increased blood volume and pressure',
+        'Low blood pressure or low blood volume > Kidneys release renin > Renin converts liver angiotensinogen to angiotensin I > ACE converts angiotensin I to angiotensin II (lungs and vascular endothelium) > Angiotensin II > Vasoconstriction > Increased blood pressure'
       ],links:[]},
       {id:'adrenal-androgens-axis',title:'Adrenal Androgens',organ:'Hypothalamus',note:'ACTH also stimulates zona reticularis DHEA/androgens; the PDF lists testosterone contribution by sex.',nodeMeta:{},paths:[
         'Hypothalamus > CRH (peptide) > Anterior pituitary > Corticotroph cell > ACTH (peptide) > Adrenal glands > Zona reticularis > DHEA / androgens (steroid) > Testosterone contribution',
@@ -1106,7 +1126,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
       {id:'calibration-4',title:'#4 C',modules:[{id:'calibration-notes-4',name:'Calibration and controls',fill:'#ffffff',tests:''}]}
     ]};
   }
-  function defaultState(){var main=defaultInstrumentChart();return{version:33,starter:'maintenance-sim-v1',updatedAt:Date.now(),charts:restoredRegularFlowcharts(),instrumentCharts:[main,rlInstrumentChart(),calibrationQcChart()],resourceTables:starterResourceTables(),simulations:[defaultMaintenanceSimulation()],resultPractice:defaultResultPractice()}}
+  function defaultState(){var main=defaultInstrumentChart();return{version:34,starter:'maintenance-sim-v1',updatedAt:Date.now(),charts:restoredRegularFlowcharts(),instrumentCharts:[main,rlInstrumentChart(),calibrationQcChart()],resourceTables:starterResourceTables(),simulations:[defaultMaintenanceSimulation()],resultPractice:defaultResultPractice()}}
   state=defaultState();
   function looksLikeMinimalLiverStarter(data){
     var charts=data&&Array.isArray(data.charts)?data.charts:[];
@@ -1197,6 +1217,14 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
       copy.nodeMeta=copy.nodeMeta&&typeof copy.nodeMeta==='object'?copy.nodeMeta:{};
       copy.links=normalizeLinks(copy.links);
       copy.paths=Array.isArray(copy.paths)&&copy.paths.length?copy.paths:[copy.organ+' > New branch'];
+      if(copy.id==='raas-aldosterone-axis'&&copy.paths.length===2&&
+        copy.paths[0]==='Low blood pressure or low blood volume > Kidneys > Renin (peptide) > Angiotensinogen > Angiotensin I > ACE: lungs and vascular endothelium > Angiotensin II > Adrenal glands > Zona glomerulosa > Aldosterone (steroid) > Kidneys > Sodium and water retention'&&
+        copy.paths[1]==='Low blood pressure or low blood volume > Kidneys > Renin (peptide) > Angiotensinogen > Angiotensin I > ACE: lungs and vascular endothelium > Angiotensin II > Direct effector: vasoconstriction'){
+        var raasStarter=base.charts.find(function(item){return item.id===copy.id});
+        copy.paths=raasStarter.paths.slice();
+        copy.note=raasStarter.note;
+        needsStarterSync=true;
+      }
       return copy;
     });
     var instrumentSource=Array.isArray(incoming.instrumentCharts)?incoming.instrumentCharts:(incoming.schematic?[migrateSchematic(incoming.schematic)]:base.instrumentCharts);
@@ -1219,7 +1247,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     if(Number(incoming.version||0)<26){var savedRl=instrumentCharts.find(function(chart){return chart.id==='instrument-rl'});if(savedRl)(savedRl.branches||[]).forEach(function(branch){var c=(branch.modules||[]).find(function(module){return /^c\s*\d+/i.test(module.name)}),e=(branch.modules||[]).find(function(module){return /^e\s*\d+/i.test(module.name)});if(!c)return;var added=['HA1C','HBW3','A1W3'],cGroups=instrumentTestColumns(c),cCodes=new Set(cGroups.reduce(function(all,group){return all.concat(group)},[]).map(function(code){return code.toUpperCase()}));added.forEach(function(code){if(!cCodes.has(code))cGroups[cGroups.length-1].push(code)});saveInstrumentTestColumns(c,cGroups);if(e){var eGroups=instrumentTestColumns(e).map(function(group){return group.filter(function(code){return !added.includes(code.toUpperCase())})});saveInstrumentTestColumns(e,eGroups)}});needsStarterSync=true}
     if(Number(incoming.version||0)<27){if(!instrumentCharts.some(function(chart){return chart.id==='instrument-calibration-qc'}))instrumentCharts.push(calibrationQcChart());needsStarterSync=true}
     if(Number(incoming.version||0)<30){var qcChart=instrumentCharts.find(function(chart){return chart.id==='instrument-calibration-qc'});if(qcChart){var qcDefaults=calibrationQcChart().branches;while(qcChart.branches.length<4){var next=qcDefaults[qcChart.branches.length];qcChart.branches.push({id:next.id,title:next.title,modules:next.modules,qcTable:normalizeQcTable(null,next.modules)})}}needsStarterSync=true}
-    var out={version:33,starter:base.starter,updatedAt:incoming.updatedAt||Date.now(),charts:charts,instrumentCharts:instrumentCharts,resourceTables:resourceTables,simulations:simulations,cobasAssayFingerprint:String(incoming.cobasAssayFingerprint||'')};
+    var out={version:34,starter:base.starter,updatedAt:incoming.updatedAt||Date.now(),charts:charts,instrumentCharts:instrumentCharts,resourceTables:resourceTables,simulations:simulations,cobasAssayFingerprint:String(incoming.cobasAssayFingerprint||'')};
     if(Number(incoming.version||0)<31){syncCobasAssayTables(out);needsStarterSync=true}
     if(Number(incoming.version||0)<32){out.instrumentCharts=out.instrumentCharts.filter(function(chart){return chart.id!=='instrument-calibration-qc'});needsStarterSync=true}
     if(Number(incoming.version||0)<33){if(!out.resourceTables.some(function(table){return table.title==='All Assay'}))syncCobasAssayTables(out);out.resourceTables.forEach(upgradeAssayTableLayout);needsStarterSync=true}
@@ -1310,7 +1338,33 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     var box='<div class="flow-node '+cls+' shape-'+shape+(meta.image?' has-image':'')+selected+connectTarget+'" data-flow-node-path="'+escapeHtml(node.path)+'" style="'+chemNodeStyle(chart,node,depth)+offsetStyle+'"><span class="flow-node-title"'+editTitle+'>'+escapeHtml(node.label)+'</span>'+note+image+addButton+'</div>';
     return flat?'<div class="regular-node-wrap" data-depth="'+depth+'">'+(parentLabel?'<span class="regular-parent-label">From '+escapeHtml(parentLabel)+'</span>':'')+box+'</div>':'<div class="flow-branch '+(node.children.length?'has-children':'')+'">'+box+children+'</div>';
   }
+  function isDefaultRaasChart(chart){
+    if(!chart||chart.id!=='raas-aldosterone-axis')return false;
+    var original=restoredRegularFlowcharts().find(function(item){return item.id===chart.id});
+    return original&&JSON.stringify(chart.paths)===JSON.stringify(original.paths);
+  }
+  function raasFlowHtml(){
+    function box(label,kind,small){
+      return '<div class="raas-box'+(kind?' raas-'+kind:'')+'">'+escapeHtml(label)+(small?'<small>'+escapeHtml(small)+'</small>':'')+'</div>';
+    }
+    function arrow(label){return '<div class="raas-arrow" aria-hidden="true">'+(label?'<span>'+escapeHtml(label)+'</span>':'')+'<b>↓</b></div>'}
+    return '<div class="raas-flow" aria-label="Renin angiotensin aldosterone system">'+
+      box('Low blood pressure or low blood volume','trigger')+
+      arrow('')+
+      box('Kidneys release renin')+
+      arrow('Renin acts on')+
+      box('Angiotensinogen','','from liver')+
+      arrow('Renin converts')+
+      box('Angiotensin I')+
+      arrow('ACE converts · lungs and vascular endothelium')+
+      box('Angiotensin II')+
+      '<div class="raas-branches">'+
+        '<div class="raas-branch">'+box('Vasoconstriction')+arrow('')+box('Increased blood pressure','result')+'</div>'+
+        '<div class="raas-branch">'+box('Adrenal cortex','', 'zona glomerulosa')+arrow('')+box('Aldosterone','','steroid')+arrow('')+box('Kidneys retain sodium and water')+arrow('')+box('Increased blood volume and pressure','result')+'</div>'+
+      '</div></div>';
+  }
   function flowHtml(chart,viewScale,branchPath){
+    if(isDefaultRaasChart(chart)&&(!isAdmin||viewScale==null))return raasFlowHtml();
     var tree=focusedTree(chart,branchPath);
     if(!tree.length)return '<div class="flowchart"><p style="color:var(--muted)">No flowchart paths yet.</p></div>';
     var styles=['--chem-flow-font-family:'+chemFontStack(chart&&chart.font)];
