@@ -377,7 +377,7 @@ html,body{max-width:100%;overflow-x:clip}
 @media(max-width:850px){#sec-tables .resource-table.assay-table,#sec-tables .resource-table.assay-table tbody,#sec-tables .resource-table.assay-table tr{display:block;width:100%}#sec-tables .resource-table.assay-table thead{display:none}#sec-tables .resource-table.assay-table tr{border-bottom:2px solid #b7ccda}#sec-tables .resource-table.assay-table td{display:grid;grid-template-columns:minmax(105px,32%) minmax(0,1fr);gap:10px;width:100%!important;border-right:0;font-size:14px}#sec-tables .resource-table.assay-table td::before{content:attr(data-label);font-weight:800;color:#31566c}#sec-tables .resource-table.assay-table td.row-action-cell{display:block}#sec-tables .resource-table.assay-table td.row-action-cell::before,#sec-tables .resource-table.assay-table .table-subsection-row td::before{content:none}#sec-tables .resource-table.assay-table .table-subsection-row td{display:block}}
 </style>
 <style id="raas-minimal-flow-style">
-.raas-flow{max-width:820px;margin:0 auto;padding:20px 24px 28px;background:#fff;color:#0b3558;font:600 17px/1.25 Georgia,"Times New Roman",serif;text-align:center}
+.raas-flow{max-width:820px;margin:0 auto;padding:20px 24px 28px;background:#fff;color:#0b3558;font:600 17px/1.25 Georgia,"Times New Roman",serif;text-align:center;zoom:var(--chem-view-scale,1)}
 .raas-flow .raas-box{width:min(100%,340px);min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin:0 auto;padding:9px 14px;border:1.5px solid #1f74a8;border-radius:6px;background:#fff}
 .raas-flow .raas-box.raas-illustrated{flex-direction:row;gap:12px;min-height:84px;text-align:left}
 .raas-flow .raas-organ{display:block;width:80px;height:72px;flex:none;object-fit:contain}
@@ -399,7 +399,7 @@ html,body{max-width:100%;overflow-x:clip}
 .raas-flow .raas-branch .raas-organ{width:88px;height:90px}
 .raas-flow .raas-branch .raas-arrow{min-height:30px}
 @media(max-width:600px){.raas-flow{padding:15px 8px 22px;font-size:14px}.raas-flow .raas-box{padding:7px 8px;min-height:48px}.raas-flow .raas-box.raas-illustrated{min-height:66px;gap:8px}.raas-flow .raas-organ{width:58px;height:54px}.raas-flow .raas-branches{gap:12px}.raas-flow .raas-branch .raas-box{font-size:13px}.raas-flow .raas-branch .raas-box.raas-illustrated{flex-direction:column;min-height:120px;gap:2px;text-align:center}.raas-flow .raas-branch .raas-copy{align-items:center}.raas-flow .raas-branch .raas-organ{width:65px;height:65px}.raas-flow .raas-box small{font-size:11px}}
-@media print{.raas-flow{max-width:100%;padding:4px 8px;font-size:13px}.raas-flow .raas-box{min-height:37px;padding:5px 8px}.raas-flow .raas-box.raas-illustrated,.raas-flow .raas-branch .raas-box.raas-illustrated{min-height:62px}.raas-flow .raas-organ,.raas-flow .raas-branch .raas-organ{width:48px;height:52px}.raas-flow .raas-arrow{min-height:23px}.raas-flow .raas-arrow b{font-size:21px}.raas-flow .raas-branches{margin-top:22px;padding-top:20px}.raas-flow .raas-branches::after{top:-22px;height:22px}.raas-flow .raas-branch::before{top:-20px;height:22px}.raas-flow .raas-branch .raas-arrow{min-height:22px}}
+@media print{.raas-flow{max-width:100%;padding:4px 8px;font-size:13px;zoom:1!important}.raas-flow .raas-box{min-height:37px;padding:5px 8px}.raas-flow .raas-box.raas-illustrated,.raas-flow .raas-branch .raas-box.raas-illustrated{min-height:62px}.raas-flow .raas-organ,.raas-flow .raas-branch .raas-organ{width:48px;height:52px}.raas-flow .raas-arrow{min-height:23px}.raas-flow .raas-arrow b{font-size:21px}.raas-flow .raas-branches{margin-top:22px;padding-top:20px}.raas-flow .raas-branches::after{top:-22px;height:22px}.raas-flow .raas-branch::before{top:-20px;height:22px}.raas-flow .raas-branch .raas-arrow{min-height:22px}}
 </style></head>
 <body class="intro-active">
 <div id="intro">
@@ -1348,7 +1348,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     var original=restoredRegularFlowcharts().find(function(item){return item.id===chart.id});
     return original&&JSON.stringify(chart.paths)===JSON.stringify(original.paths);
   }
-  function raasFlowHtml(){
+  function raasFlowHtml(viewScale){
     var organImages={kidneys:'raas-assets/raas-kidneys.png',liver:'raas-assets/raas-liver.png',lungs:'raas-assets/raas-lungs.png',adrenals:'raas-assets/raas-adrenals.png'};
     function box(label,kind,small,image){
       var illustrated=image&&organImages[image];
@@ -1357,7 +1357,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
         '<span class="raas-copy">'+escapeHtml(label)+(small?'<small>'+escapeHtml(small)+'</small>':'')+'</span></div>';
     }
     function arrow(label){return '<div class="raas-arrow" aria-hidden="true">'+(label?'<span>'+escapeHtml(label)+'</span>':'')+'<b>↓</b></div>'}
-    return '<div class="raas-flow" aria-label="Renin angiotensin aldosterone system">'+
+    return '<div class="raas-flow" aria-label="Renin angiotensin aldosterone system"'+(Number(viewScale)?' style="--chem-view-scale:'+Number(viewScale).toFixed(2)+'"':'')+'>'+
       box('Low blood pressure or low blood volume','trigger')+
       arrow('')+
       box('Kidneys release renin','','','kidneys')+
@@ -1375,7 +1375,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
       '</div></div>';
   }
   function flowHtml(chart,viewScale,branchPath){
-    if(isDefaultRaasChart(chart)&&(!isAdmin||viewScale==null))return raasFlowHtml();
+    if(isDefaultRaasChart(chart)&&(!isAdmin||viewScale==null))return raasFlowHtml(viewScale);
     var tree=focusedTree(chart,branchPath);
     if(!tree.length)return '<div class="flowchart"><p style="color:var(--muted)">No flowchart paths yet.</p></div>';
     var styles=['--chem-flow-font-family:'+chemFontStack(chart&&chart.font)];
@@ -2259,13 +2259,17 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
   function fitChemFlowToCanvas(chartId,pageFit){
     var article=document.querySelector('article[data-chart="'+chartId+'"]');
     if(!article)return false;
-    var canvas=article.querySelector('.chem-flow-canvas'),root=article.querySelector('.flow-root');
+    var canvas=article.querySelector('.chem-flow-canvas'),root=article.querySelector('.flow-root, .raas-flow');
     if(!canvas||!root)return false;
     var rect=root.getBoundingClientRect();
-    var naturalWidth=Math.max(1,rect.width/Math.max(chemFlowZoom,.01));
-    var naturalHeight=Math.max(1,rect.height/Math.max(chemFlowZoom,.01));
+    var currentZoom=Math.max(.01,Number(getComputedStyle(root).zoom)||1);
+    var naturalWidth=Math.max(1,rect.width/currentZoom);
+    var naturalHeight=Math.max(1,rect.height/currentZoom);
     var scale=(canvas.clientWidth-42)/naturalWidth;
-    if(pageFit)scale=Math.min(scale,(canvas.clientHeight-42)/naturalHeight);
+    if(pageFit){
+      var extraHeight=Math.max(20,canvas.scrollHeight-rect.height);
+      scale=Math.min(scale,Math.max(100,canvas.clientHeight-extraHeight-14)/naturalHeight);
+    }
     setChemFlowZoom(Math.min(1.08,scale*.98));
     return true;
   }
@@ -2534,6 +2538,14 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     if(act==='chem-page-fit'){
       if(!fitChemFlowToCanvas(action.dataset.chart||activeChartId,true))setChemFlowZoom(1);
       renderAll();
+      requestAnimationFrame(function(){
+        var article=document.querySelector('article[data-chart="'+(action.dataset.chart||activeChartId)+'"]');
+        var canvas=article&&article.querySelector('.chem-flow-canvas');
+        if(canvas){
+          canvas.scrollTop=0;
+          window.scrollTo({top:window.scrollY+canvas.getBoundingClientRect().top-166,behavior:'smooth'});
+        }
+      });
       return;
     }
     if(!isAdmin)return;
