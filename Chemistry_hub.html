@@ -379,6 +379,9 @@ html,body{max-width:100%;overflow-x:clip}
 <style id="raas-minimal-flow-style">
 .raas-flow{max-width:820px;margin:0 auto;padding:20px 24px 28px;background:#fff;color:#0b3558;font:600 17px/1.25 Georgia,"Times New Roman",serif;text-align:center}
 .raas-flow .raas-box{width:min(100%,340px);min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin:0 auto;padding:9px 14px;border:1.5px solid #1f74a8;border-radius:6px;background:#fff}
+.raas-flow .raas-box.raas-illustrated{flex-direction:row;gap:12px;min-height:84px;text-align:left}
+.raas-flow .raas-organ{display:block;width:80px;height:72px;flex:none;object-fit:contain}
+.raas-flow .raas-copy{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}
 .raas-flow .raas-box small{font:500 12px/1.2 Arial,sans-serif;color:#4c697a}
 .raas-flow .raas-trigger{background:#f4fbff;font-weight:700}
 .raas-flow .raas-result{background:#f4fbff;font-weight:700}
@@ -392,9 +395,11 @@ html,body{max-width:100%;overflow-x:clip}
 .raas-flow .raas-branch::before{content:"";position:absolute;top:-29px;left:50%;height:31px;border-left:1.5px solid #1f74a8}
 .raas-flow .raas-branch::after{content:"▼";position:absolute;top:-3px;left:50%;transform:translateX(-50%);color:#1f74a8;font:10px Arial,sans-serif}
 .raas-flow .raas-branch .raas-box{width:100%}
+.raas-flow .raas-branch .raas-box.raas-illustrated{min-height:112px}
+.raas-flow .raas-branch .raas-organ{width:88px;height:90px}
 .raas-flow .raas-branch .raas-arrow{min-height:30px}
-@media(max-width:600px){.raas-flow{padding:15px 8px 22px;font-size:14px}.raas-flow .raas-box{padding:7px 8px;min-height:48px}.raas-flow .raas-branches{gap:12px}.raas-flow .raas-branch .raas-box{font-size:13px}.raas-flow .raas-box small{font-size:11px}}
-@media print{.raas-flow{max-width:100%;padding:4px 8px;font-size:13px}.raas-flow .raas-box{min-height:37px;padding:5px 8px}.raas-flow .raas-arrow{min-height:23px}.raas-flow .raas-arrow b{font-size:21px}.raas-flow .raas-branches{margin-top:22px;padding-top:20px}.raas-flow .raas-branches::after{top:-22px;height:22px}.raas-flow .raas-branch::before{top:-20px;height:22px}.raas-flow .raas-branch .raas-arrow{min-height:22px}}
+@media(max-width:600px){.raas-flow{padding:15px 8px 22px;font-size:14px}.raas-flow .raas-box{padding:7px 8px;min-height:48px}.raas-flow .raas-box.raas-illustrated{min-height:66px;gap:8px}.raas-flow .raas-organ{width:58px;height:54px}.raas-flow .raas-branches{gap:12px}.raas-flow .raas-branch .raas-box{font-size:13px}.raas-flow .raas-branch .raas-box.raas-illustrated{flex-direction:column;min-height:120px;gap:2px;text-align:center}.raas-flow .raas-branch .raas-copy{align-items:center}.raas-flow .raas-branch .raas-organ{width:65px;height:65px}.raas-flow .raas-box small{font-size:11px}}
+@media print{.raas-flow{max-width:100%;padding:4px 8px;font-size:13px}.raas-flow .raas-box{min-height:37px;padding:5px 8px}.raas-flow .raas-box.raas-illustrated,.raas-flow .raas-branch .raas-box.raas-illustrated{min-height:62px}.raas-flow .raas-organ,.raas-flow .raas-branch .raas-organ{width:48px;height:52px}.raas-flow .raas-arrow{min-height:23px}.raas-flow .raas-arrow b{font-size:21px}.raas-flow .raas-branches{margin-top:22px;padding-top:20px}.raas-flow .raas-branches::after{top:-22px;height:22px}.raas-flow .raas-branch::before{top:-20px;height:22px}.raas-flow .raas-branch .raas-arrow{min-height:22px}}
 </style></head>
 <body class="intro-active">
 <div id="intro">
@@ -1344,23 +1349,29 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     return original&&JSON.stringify(chart.paths)===JSON.stringify(original.paths);
   }
   function raasFlowHtml(){
-    function box(label,kind,small){
-      return '<div class="raas-box'+(kind?' raas-'+kind:'')+'">'+escapeHtml(label)+(small?'<small>'+escapeHtml(small)+'</small>':'')+'</div>';
+    var organImages={kidneys:'raas-assets/raas-kidneys.png',liver:'raas-assets/raas-liver.png',lungs:'raas-assets/raas-lungs.png',adrenals:'raas-assets/raas-adrenals.png'};
+    function box(label,kind,small,image){
+      var illustrated=image&&organImages[image];
+      return '<div class="raas-box'+(kind?' raas-'+kind:'')+(illustrated?' raas-illustrated':'')+'">'+
+        (illustrated?'<img class="raas-organ" src="'+organImages[image]+'" alt="">':'')+
+        '<span class="raas-copy">'+escapeHtml(label)+(small?'<small>'+escapeHtml(small)+'</small>':'')+'</span></div>';
     }
     function arrow(label){return '<div class="raas-arrow" aria-hidden="true">'+(label?'<span>'+escapeHtml(label)+'</span>':'')+'<b>↓</b></div>'}
     return '<div class="raas-flow" aria-label="Renin angiotensin aldosterone system">'+
       box('Low blood pressure or low blood volume','trigger')+
       arrow('')+
-      box('Kidneys release renin')+
+      box('Kidneys release renin','','','kidneys')+
       arrow('Renin acts on')+
-      box('Angiotensinogen','','from liver')+
+      box('Angiotensinogen','','from liver','liver')+
       arrow('Renin converts')+
       box('Angiotensin I')+
-      arrow('ACE converts · lungs and vascular endothelium')+
+      arrow('')+
+      box('ACE','','lungs and vascular endothelium','lungs')+
+      arrow('Converts angiotensin I to II')+
       box('Angiotensin II')+
       '<div class="raas-branches">'+
         '<div class="raas-branch">'+box('Vasoconstriction')+arrow('')+box('Increased blood pressure','result')+'</div>'+
-        '<div class="raas-branch">'+box('Adrenal cortex','', 'zona glomerulosa')+arrow('')+box('Aldosterone','','steroid')+arrow('')+box('Kidneys retain sodium and water')+arrow('')+box('Increased blood volume and pressure','result')+'</div>'+
+        '<div class="raas-branch">'+box('Adrenal cortex','','zona glomerulosa','adrenals')+arrow('')+box('Aldosterone','','steroid')+arrow('')+box('Kidneys retain sodium and water')+arrow('')+box('Increased blood volume and pressure','result')+'</div>'+
       '</div></div>';
   }
   function flowHtml(chart,viewScale,branchPath){
@@ -1982,7 +1993,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     document.getElementById('regularChartTabs').innerHTML=chartTabsHtml();
     var paths=(chart.paths||[]).join('\n');
     var note=chart.note?'<p>'+escapeHtml(chart.note)+'</p>':'';
-    var nodeCount=flatChartNodes(chart).length,linkCount=normalizeLinks(chart.links).length;
+    var nodeCount=isDefaultRaasChart(chart)&&!isAdmin?12:flatChartNodes(chart).length,linkCount=normalizeLinks(chart.links).length;
     var meta=nodeCount+' boxes / '+linkCount+' feedback lines'+(chemLinkFrom&&chemLinkFrom.chart===chart.id?' / linking: choose another box':'');
     var tray='<div class="chem-flow-editor-tray"><div class="chem-flow-preview-head"><div class="chem-flow-title-row"><h2>'+escapeHtml(chart.title||'Untitled Flowchart')+'</h2>'+note+'<div class="chem-flow-meta">'+escapeHtml(meta)+'</div></div><div class="chem-flow-toolbar"><button type="button" class="chem-flow-tool-btn" data-action="flow-zoom" data-dir="-1">Zoom out</button><span class="chem-flow-zoom-pill">'+Math.round(chemFlowZoom*100)+'%</span><button type="button" class="chem-flow-tool-btn" data-action="flow-zoom" data-dir="1">Zoom in</button><button type="button" class="chem-flow-tool-btn" data-action="flow-zoom-reset">Fit</button><button type="button" class="chem-flow-tool-btn" data-action="chem-page-fit" data-chart="'+escapeHtml(chart.id)+'">Page fit</button><button type="button" class="chem-flow-tool-btn admin-only'+(chemMoveMode?' active':'')+'" data-action="chem-move-mode" aria-pressed="'+chemMoveMode+'">Move Mode</button><button type="button" class="chem-flow-tool-btn admin-only" data-action="chem-auto-arrange" data-chart="'+escapeHtml(chart.id)+'">Auto arrange</button><button type="button" class="chem-flow-tool-btn admin-only" data-action="selected-add-sibling" data-chart="'+escapeHtml(chart.id)+'" data-path="'+escapeHtml((selectedChemNode(chart)||{}).path||'')+'">+ Branch</button><button type="button" class="chem-flow-tool-btn primary" data-action="export-chart" data-chart="'+escapeHtml(chart.id)+'">Export</button></div></div>'+(isAdmin?selectedNodePanelHtml(chart):'')+'<details class="chem-chart-settings admin-only"><summary>Chart settings</summary><div class="chem-chart-settings-grid"><label>Title<input data-action="chart-field" data-chart="'+escapeHtml(chart.id)+'" data-field="title" value="'+escapeHtml(chart.title||'')+'"></label><label>Optional note<input data-action="chart-field" data-chart="'+escapeHtml(chart.id)+'" data-field="note" value="'+escapeHtml(chart.note||'')+'"></label><button type="button" class="mini-btn danger" data-action="delete-chart" data-chart="'+escapeHtml(chart.id)+'">Delete chart</button></div></details></div>';
     var advanced=isAdmin?'<details class="chem-advanced-outline"><summary>Advanced outline editor</summary><div class="branch-builder outline-builder">'+branchOutlineHtml(chart)+'</div></details><details class="advanced-paths"><summary>Advanced: edit full paths</summary><textarea data-action="chart-paths" data-chart="'+escapeHtml(chart.id)+'">'+escapeHtml(paths)+'</textarea></details><div class="chem-hidden-link-builder">'+linkBuilderHtml(chart)+'</div>':'';
