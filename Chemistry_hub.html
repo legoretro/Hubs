@@ -398,6 +398,18 @@ html,body{max-width:100%;overflow-x:clip}
 .raas-flow .raas-branch .raas-box.raas-illustrated{min-height:112px}
 .raas-flow .raas-branch .raas-organ{width:88px;height:90px}
 .raas-flow .raas-branch .raas-arrow{min-height:30px}
+.axis-flow .raas-box{width:min(100%,380px)}
+.axis-flow .raas-branches{max-width:760px}
+.axis-branch-card{height:100%;min-height:190px;padding:13px 16px;border:1.5px solid #1f74a8;border-radius:6px;background:#fff;text-align:left}
+.axis-branch-head{display:flex;align-items:center;gap:12px;margin-bottom:8px;color:#0b3558}
+.axis-branch-head img{width:78px;height:70px;flex:none;object-fit:contain}
+.axis-branch-head strong{font-size:17px}
+.axis-branch-lines{display:grid;gap:7px;font:500 13px/1.35 Arial,sans-serif;color:#1a4057}
+.axis-branch-lines p{padding-top:6px;border-top:1px solid #dcecf4}
+.axis-branch-lines b{color:#0b3558}
+.axis-feedback{max-width:760px;margin:20px auto 0;padding:9px 12px;border:1px solid #d4e6ef;border-radius:5px;background:#f8fcfe;color:#426276;text-align:left;font:500 12px/1.4 Arial,sans-serif}
+@media(max-width:600px){.axis-flow .raas-branches{gap:12px}.axis-branch-card{min-height:0;padding:8px}.axis-branch-head{flex-direction:column;gap:2px;text-align:center}.axis-branch-head img{width:60px;height:58px}.axis-branch-head strong{font-size:13px}.axis-branch-lines{font-size:11px}.axis-feedback{font-size:11px}}
+@media print{.axis-branch-card{min-height:0;padding:6px 8px}.axis-branch-head img{width:40px;height:38px}.axis-branch-head strong{font-size:12px}.axis-branch-lines{font-size:9px;gap:3px}.axis-feedback{margin-top:6px;padding:4px 6px;font-size:9px}}
 @media(max-width:600px){.raas-flow{padding:15px 8px 22px;font-size:14px}.raas-flow .raas-box{padding:7px 8px;min-height:48px}.raas-flow .raas-box.raas-illustrated{min-height:66px;gap:8px}.raas-flow .raas-organ{width:58px;height:54px}.raas-flow .raas-branches{gap:12px}.raas-flow .raas-branch .raas-box{font-size:13px}.raas-flow .raas-branch .raas-box.raas-illustrated{flex-direction:column;min-height:120px;gap:2px;text-align:center}.raas-flow .raas-branch .raas-copy{align-items:center}.raas-flow .raas-branch .raas-organ{width:65px;height:65px}.raas-flow .raas-box small{font-size:11px}}
 @media print{.raas-flow{max-width:100%;padding:4px 8px;font-size:13px;zoom:1!important}.raas-flow .raas-box{min-height:37px;padding:5px 8px}.raas-flow .raas-box.raas-illustrated,.raas-flow .raas-branch .raas-box.raas-illustrated{min-height:62px}.raas-flow .raas-organ,.raas-flow .raas-branch .raas-organ{width:48px;height:52px}.raas-flow .raas-arrow{min-height:23px}.raas-flow .raas-arrow b{font-size:21px}.raas-flow .raas-branches{margin-top:22px;padding-top:20px}.raas-flow .raas-branches::after{top:-22px;height:22px}.raas-flow .raas-branch::before{top:-20px;height:22px}.raas-flow .raas-branch .raas-arrow{min-height:22px}}
 </style></head>
@@ -874,12 +886,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
   // Restored from the site's earlier Regular Flowcharts starter set.
   function restoredRegularFlowcharts(){
     return [
-      {id:'gonadal-axis',title:'Gonadal',organ:'Hypothalamus',note:'GnRH drives FSH/LH; gonadal steroids and inhibin can be added as feedback lines when needed.',nodeMeta:{},paths:[
-        'Hypothalamus > GnRH (peptide) > Anterior pituitary > Gonadotroph cell > FSH (glycoprotein) > Ovary: follicle cells > Estrogen / estradiol (steroid)',
-        'Hypothalamus > GnRH (peptide) > Anterior pituitary > Gonadotroph cell > FSH (glycoprotein) > Testes: Sertoli cells > Inhibin (peptide)',
-        'Hypothalamus > GnRH (peptide) > Anterior pituitary > Gonadotroph cell > LH (glycoprotein) > Ovary: corpus luteum > Progesterone (steroid)',
-        'Hypothalamus > GnRH (peptide) > Anterior pituitary > Gonadotroph cell > LH (glycoprotein) > Testes: Leydig cells > Testosterone (steroid)'
-      ],links:[]},
+      {id:'gonadal-axis',title:'Gonadal',organ:'Hypothalamus',note:"GnRH drives FSH and LH; ovarian and testicular pathways and feedback are shown below.",nodeMeta:{},paths:["Hypothalamus > GnRH > Anterior pituitary > FSH > Ovaries: follicles > Estradiol", "Hypothalamus > GnRH > Anterior pituitary > LH > Ovaries: ovulation and corpus luteum > Progesterone", "Hypothalamus > GnRH > Anterior pituitary > FSH > Testes: Sertoli cells > Spermatogenesis and inhibin B", "Hypothalamus > GnRH > Anterior pituitary > LH > Testes: Leydig cells > Testosterone"],links:[]},
       {id:'thyroid-axis',title:'Thyroid',organ:'Hypothalamus',note:'TRH stimulates thyrotroph cells; TSH stimulates thyroid follicular cells; T3/T4 feedback can be added as an inhibit line.',nodeMeta:{},paths:[
         'Hypothalamus > TRH (peptide) > Anterior pituitary > Thyrotroph cell > TSH (glycoprotein) > Thyroid follicular cells > T3/T4 (amine) > Target tissues'
       ],links:[]},
@@ -919,6 +926,10 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
       ],links:[]}
     ];
   }
+  var axisLegacyPaths={};
+  var axisDesigns={};
+  axisLegacyPaths["gonadal-axis"]=["Hypothalamus > GnRH (peptide) > Anterior pituitary > Gonadotroph cell > FSH (glycoprotein) > Ovary: follicle cells > Estrogen / estradiol (steroid)", "Hypothalamus > GnRH (peptide) > Anterior pituitary > Gonadotroph cell > FSH (glycoprotein) > Testes: Sertoli cells > Inhibin (peptide)", "Hypothalamus > GnRH (peptide) > Anterior pituitary > Gonadotroph cell > LH (glycoprotein) > Ovary: corpus luteum > Progesterone (steroid)", "Hypothalamus > GnRH (peptide) > Anterior pituitary > Gonadotroph cell > LH (glycoprotein) > Testes: Leydig cells > Testosterone (steroid)"];
+  axisDesigns["gonadal-axis"]={"steps": [["Hypothalamus", "brain", ""], ["GnRH", "", "pulsatile release"], ["Anterior pituitary", "pituitary", "gonadotrophs"], ["FSH and LH", "", "gonadotropins"]], "branches": [["Ovaries", "uterus", ["FSH → follicle growth and estradiol", "LH surge → ovulation; corpus luteum → progesterone"]], ["Testes", "testes", ["FSH → Sertoli cells; spermatogenesis and inhibin B", "LH → Leydig cells → testosterone"]]], "feedback": "Estradiol, progesterone and testosterone usually suppress GnRH, FSH and LH. Inhibin B suppresses FSH. Sustained high estradiol before ovulation triggers an LH surge."};
   function blankInstrumentChart(){return {id:uid('instrument'),title:'Instrument Flowchart',instrumentTitle:'Title',sample:'Sample Handling',sampleColor:'#f4fbff',colorKey:[],branches:[{id:'left',title:'Title',modules:[{id:uid('module'),name:'ISE',tests:''},{id:uid('module'),name:'c 702',tests:''},{id:uid('module'),name:'e 801',tests:''}]},{id:'right',title:'Title',modules:[{id:uid('module'),name:'ISE',tests:''},{id:uid('module'),name:'c 702 C1',tests:''},{id:uid('module'),name:'c 702 C2',tests:''},{id:uid('module'),name:'e 801',tests:''}]}]}}
   var COBAS_QC_LISTS=[
     [
@@ -1230,6 +1241,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
         copy.note=raasStarter.note;
         needsStarterSync=true;
       }
+      if(axisLegacyPaths[copy.id]&&JSON.stringify(copy.paths)===JSON.stringify(axisLegacyPaths[copy.id])){var axisStarter=base.charts.find(function(item){return item.id===copy.id});if(axisStarter){copy.paths=axisStarter.paths.slice();copy.note=axisStarter.note;copy.nodeMeta=axisStarter.nodeMeta;needsStarterSync=true}}
       return copy;
     });
     var instrumentSource=Array.isArray(incoming.instrumentCharts)?incoming.instrumentCharts:(incoming.schematic?[migrateSchematic(incoming.schematic)]:base.instrumentCharts);
@@ -1374,8 +1386,22 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
         '<div class="raas-branch">'+box('Adrenal cortex','','zona glomerulosa','adrenals')+arrow('')+box('Aldosterone','','steroid')+arrow('')+box('Kidneys retain sodium and water')+arrow('')+box('Increased blood volume and pressure','result')+'</div>'+
       '</div></div>';
   }
+  function isDefaultAxisChart(chart){
+    if(!chart||!axisDesigns[chart.id])return false;
+    var original=restoredRegularFlowcharts().find(function(item){return item.id===chart.id});
+    return !!original&&JSON.stringify(chart.paths)===JSON.stringify(original.paths);
+  }
+  function axisFlowHtml(chart,viewScale){
+    var d=axisDesigns[chart.id],images={brain:'axis-assets/axis-brain.png',pituitary:'axis-assets/axis-pituitary.png',thyroid:'axis-assets/axis-thyroid.png',uterus:'axis-assets/axis-uterus.svg',testes:'axis-assets/axis-testes.svg',breast:'axis-assets/axis-breast.svg',adrenals:'raas-assets/raas-adrenals.png',kidneys:'raas-assets/raas-kidneys.png',liver:'raas-assets/raas-liver.png'};
+    function box(step,kind){var src=images[step[1]],img=src?'<img class="raas-organ" src="'+src+'" alt="">':'';return '<div class="raas-box'+(src?' raas-illustrated':'')+(kind?' raas-'+kind:'')+'">'+img+'<span class="raas-copy">'+escapeHtml(step[0])+(step[2]?'<small>'+escapeHtml(step[2])+'</small>':'')+'</span></div>'}
+    function arrow(){return '<div class="raas-arrow" aria-hidden="true"><b>↓</b></div>'}
+    var steps=d.steps.map(function(step,i){return (i?arrow():'')+box(step,i===0?'trigger':'')}).join('');
+    var branches=d.branches?'<div class="raas-branches">'+d.branches.map(function(branch){var src=images[branch[1]],img=src?'<img src="'+src+'" alt="">':'';return '<div class="raas-branch"><div class="axis-branch-card"><div class="axis-branch-head">'+img+'<strong>'+escapeHtml(branch[0])+'</strong></div><div class="axis-branch-lines">'+branch[2].map(function(line){return '<p>'+escapeHtml(line)+'</p>'}).join('')+'</div></div></div>'}).join('')+'</div>':'';
+    return '<div class="raas-flow axis-flow" aria-label="'+escapeHtml(chart.title)+' hormone pathway"'+(Number(viewScale)?' style="--chem-view-scale:'+Number(viewScale).toFixed(2)+'"':'')+'>'+steps+branches+(d.feedback?'<div class="axis-feedback"><b>Feedback:</b> '+escapeHtml(d.feedback)+'</div>':'')+'</div>';
+  }
   function flowHtml(chart,viewScale,branchPath){
     if(isDefaultRaasChart(chart)&&(!isAdmin||viewScale==null))return raasFlowHtml(viewScale);
+    if(isDefaultAxisChart(chart)&&(!isAdmin||viewScale==null))return axisFlowHtml(chart,viewScale);
     var tree=focusedTree(chart,branchPath);
     if(!tree.length)return '<div class="flowchart"><p style="color:var(--muted)">No flowchart paths yet.</p></div>';
     var styles=['--chem-flow-font-family:'+chemFontStack(chart&&chart.font)];

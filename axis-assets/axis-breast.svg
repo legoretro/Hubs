@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 150" role="img" aria-label="Mammary gland">
+  <path d="M27 15Q95 7 132 45Q148 59 166 72Q151 82 136 77Q132 115 84 130Q46 133 27 107Z" fill="#f1c8a6" stroke="#c58f82" stroke-width="3"/>
+  <circle cx="166" cy="72" r="7" fill="#c98e8c"/>
+  <g fill="#dea7aa" stroke="#c5838b" stroke-width="2">
+    <ellipse cx="68" cy="54" rx="20" ry="13" transform="rotate(-25 68 54)"/>
+    <ellipse cx="92" cy="52" rx="17" ry="12" transform="rotate(16 92 52)"/>
+    <ellipse cx="66" cy="80" rx="18" ry="12" transform="rotate(22 66 80)"/>
+    <ellipse cx="97" cy="83" rx="21" ry="13" transform="rotate(-17 97 83)"/>
+    <ellipse cx="84" cy="107" rx="15" ry="10"/>
+  </g>
+  <path d="M76 56Q118 61 160 72M81 82Q124 72 160 72M88 105Q125 84 160 72" fill="none" stroke="#ae6875" stroke-width="3" stroke-linecap="round"/>
+</svg>
