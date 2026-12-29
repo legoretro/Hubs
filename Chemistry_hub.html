@@ -412,7 +412,7 @@ html,body{max-width:100%;overflow-x:clip}
 @media print{.axis-branch-card{min-height:0;padding:6px 8px}.axis-branch-head img{width:40px;height:38px}.axis-branch-head strong{font-size:12px}.axis-branch-lines{font-size:9px;gap:3px}.axis-feedback{margin-top:6px;padding:4px 6px;font-size:9px}}
 @media(max-width:600px){.raas-flow{padding:15px 8px 22px;font-size:14px}.raas-flow .raas-box{padding:7px 8px;min-height:48px}.raas-flow .raas-box.raas-illustrated{min-height:66px;gap:8px}.raas-flow .raas-organ{width:58px;height:54px}.raas-flow .raas-branches{gap:12px}.raas-flow .raas-branch .raas-box{font-size:13px}.raas-flow .raas-branch .raas-box.raas-illustrated{flex-direction:column;min-height:120px;gap:2px;text-align:center}.raas-flow .raas-branch .raas-copy{align-items:center}.raas-flow .raas-branch .raas-organ{width:65px;height:65px}.raas-flow .raas-box small{font-size:11px}}
 @media print{.raas-flow{max-width:100%;padding:4px 8px;font-size:13px;zoom:1!important}.raas-flow .raas-box{min-height:37px;padding:5px 8px}.raas-flow .raas-box.raas-illustrated,.raas-flow .raas-branch .raas-box.raas-illustrated{min-height:62px}.raas-flow .raas-organ,.raas-flow .raas-branch .raas-organ{width:48px;height:52px}.raas-flow .raas-arrow{min-height:23px}.raas-flow .raas-arrow b{font-size:21px}.raas-flow .raas-branches{margin-top:22px;padding-top:20px}.raas-flow .raas-branches::after{top:-22px;height:22px}.raas-flow .raas-branch::before{top:-20px;height:22px}.raas-flow .raas-branch .raas-arrow{min-height:22px}}
-.combined-flow{position:relative;width:1220px;max-width:none;margin:0 auto;padding:24px 28px 30px;background:#fff;color:#0b3558;font:600 14px/1.35 Georgia,"Times New Roman",serif;zoom:var(--chem-view-scale,1)}
+.combined-flow{position:relative;width:1760px;max-width:none;margin:0 auto;padding:24px 28px 30px;background:#fff;color:#0b3558;font:600 14px/1.35 Georgia,"Times New Roman",serif;zoom:var(--chem-view-scale,1)}
 .combined-flow *{box-sizing:border-box}
 .combined-wires{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;overflow:visible}
 .combined-wires > path{fill:none;stroke:#1f74a8;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -425,14 +425,14 @@ html,body{max-width:100%;overflow-x:clip}
 .combined-organ b{font-size:15px}
 .combined-organ small{color:#486a7d;font:500 12px/1.35 Arial,sans-serif}
 .combined-core .combined-organ{justify-content:center}
-.combined-core-arrow{height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#1f74a8;font:500 11px Arial,sans-serif}
-.combined-core-arrow b{font:500 27px/.9 Arial,sans-serif}
+.combined-core-arrow{position:relative;height:60px;color:#1f74a8;font:500 11px Arial,sans-serif}
+.combined-core-arrow span{position:absolute;top:18px;left:calc(50% + 15px);white-space:nowrap}
 .combined-lobes{position:relative;display:grid;grid-template-columns:3fr 1.15fr;gap:22px;margin-top:58px}
 .combined-lobe{position:relative;min-width:0;padding:13px;border:1.5px solid #1f74a8;border-radius:7px;background:#fbfdff}
 .combined-lobe h3,.combined-raas h3{display:flex;align-items:baseline;gap:8px;margin:0;padding:0 0 10px;border-bottom:1px solid #d7e9f2;font-size:17px}
 .combined-lobe h3 small,.combined-raas h3 small{font:500 11px/1.3 Arial,sans-serif;color:#587183}
-.combined-tracks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 14px;margin:30px 0 0 12px}
-.combined-posterior .combined-tracks{grid-template-columns:1fr}
+.combined-tracks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;margin:30px 0 0}
+.combined-posterior .combined-tracks{grid-template-columns:repeat(2,minmax(0,1fr))}
 .combined-track{min-width:0;min-height:231px;padding:12px;border:1px solid #b5d5e5;border-radius:6px;background:#fff}
 .combined-track h4{margin:0 0 8px;font-size:16px}
 .combined-signal{min-height:32px;padding:6px 8px;border-radius:4px;background:#eaf5fb;color:#105381;font:700 12px/1.25 Arial,sans-serif}
@@ -446,7 +446,7 @@ html,body{max-width:100%;overflow-x:clip}
 .combined-feedback{margin:9px 0 0;padding:7px 8px;border:1px solid #e9b8c7;border-radius:4px;background:#fff2f6;color:#852442;font:600 10px/1.3 Arial,sans-serif}
 .combined-feedback[data-feedback-kind="positive"]{border-color:#f1c98a;background:#fff6e8;color:#8a5000}
 .combined-note{margin:9px 0 0;padding-top:7px;border-top:1px solid #e1edf2;color:#527184;font:500 10px/1.3 Arial,sans-serif}
-.combined-raas{margin-top:35px;padding:16px;border:1.5px solid #1f74a8;border-radius:7px;background:#fbfdff}
+.combined-raas{max-width:1220px;margin:35px auto 0;padding:16px;border:1.5px solid #1f74a8;border-radius:7px;background:#fbfdff}
 .combined-raas-chain{display:flex;align-items:stretch;gap:5px;margin-top:15px}
 .combined-raas-step{display:flex;align-items:center;gap:7px;min-width:0;flex:1;padding:8px;border:1px solid #b5d5e5;border-radius:5px;background:#fff}
 .combined-raas-step img{width:48px;height:50px;flex:none;object-fit:contain}
@@ -462,8 +462,8 @@ html,body{max-width:100%;overflow-x:clip}
 .combined-legend i{display:inline-block;width:26px;height:0;border-top:2px solid #1f74a8}
 .combined-legend .negative i{border-color:#b03058}
 .combined-legend .positive i{border-color:#bf720e}
-@media(max-width:700px){.combined-flow{width:760px;padding:18px}.combined-lobes{grid-template-columns:1fr}.combined-tracks{grid-template-columns:repeat(2,minmax(0,1fr))}.combined-posterior .combined-tracks{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media print{.combined-flow{width:1220px;zoom:.72!important;padding:8px 12px}.combined-track{min-height:0}.combined-lobes{gap:14px}.combined-raas{break-inside:avoid}}
+@media(max-width:700px){.combined-flow{padding:18px}}
+@media print{.combined-flow{width:1760px;zoom:.5!important;padding:8px 12px}.combined-track{min-height:0}.combined-lobes{gap:14px}.combined-raas{break-inside:avoid}}
 </style></head>
 <body class="intro-active">
 <div id="intro">
@@ -1474,7 +1474,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     function raasStep(label,image,detail){return '<div class="combined-raas-step">'+(image?'<img src="'+images[image]+'" alt="">':'')+'<span><b>'+escapeHtml(label)+'</b>'+(detail?'<small>'+escapeHtml(detail)+'</small>':'')+'</span></div>'}
     return '<div class="combined-flow" aria-label="Combined hormone pathways"'+(Number(viewScale)?' style="--chem-view-scale:'+Number(viewScale).toFixed(2)+'"':'')+'><svg class="combined-wires" aria-hidden="true"></svg>'+
       '<div class="combined-core">'+organ('brain','Hypothalamus','One control center for the pituitary pathways')+'</div>'+
-      '<div class="combined-core-arrow"><span>portal signals and nerve axons</span><b>↓</b></div>'+
+      '<div class="combined-core-arrow"><span>portal signals and nerve axons</span></div>'+
       '<div class="combined-core">'+organ('pituitary','Pituitary gland','Anterior lobe and posterior lobe')+'</div>'+
       '<div class="combined-lobes">'+
         '<section class="combined-lobe combined-anterior"><h3>Anterior pituitary <small>releasing hormones travel in portal blood</small></h3><div class="combined-tracks">'+gonadal+thyroid+adrenal+growth+prolactin+'</div></section>'+
@@ -1570,17 +1570,16 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
       function box(el){var r=el.getBoundingClientRect();return {left:(r.left-bounds.left)/sx,right:(r.right-bounds.left)/sx,top:(r.top-bounds.top)/sy,bottom:(r.bottom-bounds.top)/sy,cx:(r.left+r.width/2-bounds.left)/sx,cy:(r.top+r.height/2-bounds.top)/sy}}
       function wire(d,kind,arrow){var p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',d);if(kind)p.setAttribute('class','combined-return-'+kind);if(arrow)p.setAttribute('marker-end','url(#combined'+(kind==='negative'?'Negative':kind==='positive'?'Positive':'Forward')+'Arrow)');svg.appendChild(p)}
       function n(x){return x.toFixed(1)}
-      var pit=flow.querySelectorAll('.combined-core')[1],anterior=flow.querySelector('.combined-anterior'),posterior=flow.querySelector('.combined-posterior');
+      var core=flow.querySelectorAll('.combined-core'),brain=core[0],pit=core[1],anterior=flow.querySelector('.combined-anterior'),posterior=flow.querySelector('.combined-posterior');
+      if(brain&&pit){var origin=box(brain),destination=box(pit);wire('M '+n(origin.cx)+' '+n(origin.bottom)+' V '+n(destination.top-2),'',true)}
       if(pit&&anterior&&posterior){var a=box(anterior),b=box(posterior),p=box(pit),junction=a.top-24;wire('M '+n(p.cx)+' '+n(p.bottom)+' V '+n(junction),'',false);wire('M '+n(a.cx)+' '+n(junction)+' H '+n(b.cx),'',false);wire('M '+n(a.cx)+' '+n(junction)+' V '+n(a.top-2),'',true);wire('M '+n(b.cx)+' '+n(junction)+' V '+n(b.top-2),'',true)}
       flow.querySelectorAll('.combined-lobe').forEach(function(lobe){
         var header=lobe.querySelector('h3'),cards=Array.from(lobe.querySelectorAll('.combined-track'));
         if(!header||!cards.length)return;
-        var panel=box(lobe),h=box(header),rail=panel.left+7,rows=[];
-        cards.forEach(function(card){var c=box(card),row=rows.find(function(item){return Math.abs(item.top-c.top)<3});if(!row){row={top:c.top,cards:[]};rows.push(row)}row.cards.push(c)});
-        rows.sort(function(x,y){return x.top-y.top});
-        var last=rows[rows.length-1].top-9;
-        wire('M '+n(h.cx)+' '+n(h.bottom)+' V '+n(h.bottom+7)+' H '+n(rail)+' V '+n(last),'',false);
-        rows.forEach(function(row){var y=row.top-9,max=Math.max.apply(null,row.cards.map(function(c){return c.cx}));wire('M '+n(rail)+' '+n(y)+' H '+n(max),'',false);row.cards.forEach(function(c){wire('M '+n(c.cx)+' '+n(y)+' V '+n(c.top-2),'',true)})});
+        var h=box(header),targets=cards.map(box),first=targets[0],last=targets[targets.length-1],branchY=first.top-12;
+        wire('M '+n(h.cx)+' '+n(h.bottom)+' V '+n(branchY),'',false);
+        wire('M '+n(first.cx)+' '+n(branchY)+' H '+n(last.cx),'',false);
+        targets.forEach(function(c){wire('M '+n(c.cx)+' '+n(branchY)+' V '+n(c.top-2),'',true)});
       });
       flow.querySelectorAll('.combined-track').forEach(function(card){
         var signal=card.querySelector('.combined-signal'),returns=card.querySelectorAll('.combined-feedback');
