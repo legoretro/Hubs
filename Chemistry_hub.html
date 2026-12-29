@@ -412,8 +412,12 @@ html,body{max-width:100%;overflow-x:clip}
 @media print{.axis-branch-card{min-height:0;padding:6px 8px}.axis-branch-head img{width:40px;height:38px}.axis-branch-head strong{font-size:12px}.axis-branch-lines{font-size:9px;gap:3px}.axis-feedback{margin-top:6px;padding:4px 6px;font-size:9px}}
 @media(max-width:600px){.raas-flow{padding:15px 8px 22px;font-size:14px}.raas-flow .raas-box{padding:7px 8px;min-height:48px}.raas-flow .raas-box.raas-illustrated{min-height:66px;gap:8px}.raas-flow .raas-organ{width:58px;height:54px}.raas-flow .raas-branches{gap:12px}.raas-flow .raas-branch .raas-box{font-size:13px}.raas-flow .raas-branch .raas-box.raas-illustrated{flex-direction:column;min-height:120px;gap:2px;text-align:center}.raas-flow .raas-branch .raas-copy{align-items:center}.raas-flow .raas-branch .raas-organ{width:65px;height:65px}.raas-flow .raas-box small{font-size:11px}}
 @media print{.raas-flow{max-width:100%;padding:4px 8px;font-size:13px;zoom:1!important}.raas-flow .raas-box{min-height:37px;padding:5px 8px}.raas-flow .raas-box.raas-illustrated,.raas-flow .raas-branch .raas-box.raas-illustrated{min-height:62px}.raas-flow .raas-organ,.raas-flow .raas-branch .raas-organ{width:48px;height:52px}.raas-flow .raas-arrow{min-height:23px}.raas-flow .raas-arrow b{font-size:21px}.raas-flow .raas-branches{margin-top:22px;padding-top:20px}.raas-flow .raas-branches::after{top:-22px;height:22px}.raas-flow .raas-branch::before{top:-20px;height:22px}.raas-flow .raas-branch .raas-arrow{min-height:22px}}
-.combined-flow{width:1220px;max-width:none;margin:0 auto;padding:24px 28px 30px;background:#fff;color:#0b3558;font:600 14px/1.35 Georgia,"Times New Roman",serif;zoom:var(--chem-view-scale,1)}
+.combined-flow{position:relative;width:1220px;max-width:none;margin:0 auto;padding:24px 28px 30px;background:#fff;color:#0b3558;font:600 14px/1.35 Georgia,"Times New Roman",serif;zoom:var(--chem-view-scale,1)}
 .combined-flow *{box-sizing:border-box}
+.combined-wires{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;overflow:visible}
+.combined-wires > path{fill:none;stroke:#1f74a8;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.combined-wires .combined-return-negative{stroke:#b03058;stroke-width:2.4}
+.combined-wires .combined-return-positive{stroke:#bf720e;stroke-width:2.4}
 .combined-core{width:350px;margin:0 auto;padding:10px 15px;border:1.5px solid #1f74a8;border-radius:7px;background:#f4fbff}
 .combined-organ{display:flex;align-items:center;gap:10px;min-width:0;text-align:left}
 .combined-organ img{width:58px;height:54px;flex:none;object-fit:contain}
@@ -423,26 +427,25 @@ html,body{max-width:100%;overflow-x:clip}
 .combined-core .combined-organ{justify-content:center}
 .combined-core-arrow{height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#1f74a8;font:500 11px Arial,sans-serif}
 .combined-core-arrow b{font:500 27px/.9 Arial,sans-serif}
-.combined-lobes{position:relative;display:grid;grid-template-columns:3fr 1.15fr;gap:22px;margin-top:44px;padding-top:24px}
-.combined-lobes::before{content:"";position:absolute;top:0;left:37%;right:13%;border-top:1.5px solid #1f74a8}
-.combined-lobes::after{content:"";position:absolute;top:-44px;left:50%;height:44px;border-left:1.5px solid #1f74a8}
+.combined-lobes{position:relative;display:grid;grid-template-columns:3fr 1.15fr;gap:22px;margin-top:58px}
 .combined-lobe{position:relative;min-width:0;padding:13px;border:1.5px solid #1f74a8;border-radius:7px;background:#fbfdff}
-.combined-lobe::before{content:"";position:absolute;top:-24px;left:50%;height:24px;border-left:1.5px solid #1f74a8}
-.combined-lobe::after{content:"▼";position:absolute;top:-4px;left:50%;transform:translateX(-50%);color:#1f74a8;font:10px Arial,sans-serif}
 .combined-lobe h3,.combined-raas h3{display:flex;align-items:baseline;gap:8px;margin:0;padding:0 0 10px;border-bottom:1px solid #d7e9f2;font-size:17px}
 .combined-lobe h3 small,.combined-raas h3 small{font:500 11px/1.3 Arial,sans-serif;color:#587183}
-.combined-tracks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.combined-tracks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 14px;margin:30px 0 0 12px}
 .combined-posterior .combined-tracks{grid-template-columns:1fr}
 .combined-track{min-width:0;min-height:231px;padding:12px;border:1px solid #b5d5e5;border-radius:6px;background:#fff}
 .combined-track h4{margin:0 0 8px;font-size:16px}
 .combined-signal{min-height:32px;padding:6px 8px;border-radius:4px;background:#eaf5fb;color:#105381;font:700 12px/1.25 Arial,sans-serif}
-.combined-track-content{display:grid;gap:5px;margin-top:10px}
+.combined-track-content{position:relative;display:grid;gap:5px;margin-top:20px}
+.combined-track-content::before{content:"↓";position:absolute;top:-20px;left:50%;transform:translateX(-50%);color:#1f74a8;font:700 17px/1 Arial,sans-serif}
 .combined-track-content .combined-organ{align-items:flex-start;gap:6px}
 .combined-track-content .combined-organ img{width:44px;height:46px}
 .combined-track-content .combined-organ b{font-size:13px}
 .combined-track-content .combined-organ small,.combined-track-content p{font:500 11px/1.3 Arial,sans-serif}
 .combined-track-content p{margin:0;color:#30576a}
-.combined-feedback{margin:9px 0 0;padding-top:7px;border-top:1px solid #e1edf2;color:#527184;font:500 10px/1.3 Arial,sans-serif}
+.combined-feedback{margin:9px 0 0;padding:7px 8px;border:1px solid #e9b8c7;border-radius:4px;background:#fff2f6;color:#852442;font:600 10px/1.3 Arial,sans-serif}
+.combined-feedback[data-feedback-kind="positive"]{border-color:#f1c98a;background:#fff6e8;color:#8a5000}
+.combined-note{margin:9px 0 0;padding-top:7px;border-top:1px solid #e1edf2;color:#527184;font:500 10px/1.3 Arial,sans-serif}
 .combined-raas{margin-top:35px;padding:16px;border:1.5px solid #1f74a8;border-radius:7px;background:#fbfdff}
 .combined-raas-chain{display:flex;align-items:stretch;gap:5px;margin-top:15px}
 .combined-raas-step{display:flex;align-items:center;gap:7px;min-width:0;flex:1;padding:8px;border:1px solid #b5d5e5;border-radius:5px;background:#fff}
@@ -451,11 +454,15 @@ html,body{max-width:100%;overflow-x:clip}
 .combined-raas-step b{font-size:13px}
 .combined-raas-step small{color:#547184;font:500 10px/1.3 Arial,sans-serif}
 .combined-raas-chain i{align-self:center;color:#1f74a8;font:500 24px Arial,sans-serif;font-style:normal}
-.combined-raas-results{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0 0;padding-top:20px;border-top:1.5px solid #1f74a8}
+.combined-raas-results{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:44px 0 0}
 .combined-raas-results>div{position:relative;min-height:67px;display:flex;align-items:center;padding:8px 12px;border:1px solid #b5d5e5;border-radius:5px;background:#fff;font-size:13px}
-.combined-raas-results>div::before{content:"↓";position:absolute;top:-25px;left:50%;color:#1f74a8;font:500 20px Arial,sans-serif}
-.combined-legend{margin:14px 0 0;text-align:center;color:#5b7888;font:500 11px Arial,sans-serif}
-@media(max-width:700px){.combined-flow{width:760px;padding:18px}.combined-lobes{grid-template-columns:1fr}.combined-lobes::before{display:none}.combined-lobe::before{display:none}.combined-lobe::after{display:none}.combined-tracks{grid-template-columns:repeat(2,minmax(0,1fr))}.combined-posterior .combined-tracks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.combined-raas-feedback{margin:14px 0 0 12px;padding:8px 10px;border:1px solid #e9b8c7;border-radius:4px;background:#fff2f6;color:#852442;font:600 11px/1.3 Arial,sans-serif}
+.combined-legend{display:flex;justify-content:center;gap:20px;margin:18px 0 0;color:#365b70;font:600 12px Arial,sans-serif}
+.combined-legend span{display:inline-flex;align-items:center;gap:5px}
+.combined-legend i{display:inline-block;width:26px;height:0;border-top:2px solid #1f74a8}
+.combined-legend .negative i{border-color:#b03058}
+.combined-legend .positive i{border-color:#bf720e}
+@media(max-width:700px){.combined-flow{width:760px;padding:18px}.combined-lobes{grid-template-columns:1fr}.combined-tracks{grid-template-columns:repeat(2,minmax(0,1fr))}.combined-posterior .combined-tracks{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media print{.combined-flow{width:1220px;zoom:.72!important;padding:8px 12px}.combined-track{min-height:0}.combined-lobes{gap:14px}.combined-raas{break-inside:avoid}}
 </style></head>
 <body class="intro-active">
@@ -1456,16 +1463,16 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
   function combinedFlowHtml(viewScale){
     var images={brain:'axis-assets/axis-brain.png',pituitary:'axis-assets/axis-pituitary.png',thyroid:'axis-assets/axis-thyroid.png',uterus:'axis-assets/axis-uterus.svg',testes:'axis-assets/axis-testes.svg',breast:'axis-assets/axis-breast.svg',adrenals:'raas-assets/raas-adrenals.png',kidneys:'raas-assets/raas-kidneys.png',liver:'raas-assets/raas-liver.png',lungs:'raas-assets/raas-lungs.png'};
     function organ(image,label,detail){return '<div class="combined-organ"><img src="'+images[image]+'" alt=""><span><b>'+escapeHtml(label)+'</b>'+(detail?'<small>'+escapeHtml(detail)+'</small>':'')+'</span></div>'}
-    function track(title,signal,content,feedback){return '<article class="combined-track"><h4>'+escapeHtml(title)+'</h4><div class="combined-signal">'+escapeHtml(signal)+'</div><div class="combined-track-content">'+content+'</div>'+(feedback?'<p class="combined-feedback">↺ '+escapeHtml(feedback)+'</p>':'')+'</article>'}
-    var gonadal=track('Gonadal','GnRH → FSH + LH',organ('uterus','Ovaries','FSH: estradiol; LH surge: ovulation and progesterone')+organ('testes','Testes','FSH: Sertoli cells and inhibin B; LH: testosterone'),'Sex steroids and inhibin B feed back; high estradiol triggers the LH surge.');
-    var thyroid=track('Thyroid','TRH → TSH',organ('thyroid','Thyroid follicles','T4 + T3 → metabolism, growth and development'),'T3/T4 suppress TRH and TSH.');
-    var adrenal=track('Adrenal cortex','CRH → ACTH',organ('adrenals','Adrenal cortex','Zona fasciculata → cortisol; zona reticularis → DHEA and androgens'),'Cortisol suppresses CRH and ACTH.');
-    var growth=track('Growth hormone','GHRH (+), somatostatin (−) → GH',organ('liver','Liver','IGF-1 → bone and tissue growth')+'<p>GH also acts directly on tissues.</p>','GH and IGF-1 reduce GH release.');
-    var prolactin=track('Prolactin','Dopamine (−), TRH (+) → PRL',organ('breast','Breast','Milk production; suckling reduces dopamine inhibition'),'Milk ejection is an oxytocin effect.');
-    var adh=track('AVP / ADH','Hypothalamic synthesis → posterior release',organ('kidneys','Kidney collecting ducts','High osmolality or low volume → AVP → water reabsorption'),'Water retention lowers osmolality and helps restore volume.');
-    var oxytocin=track('Oxytocin','Hypothalamic synthesis → posterior release',organ('uterus','Uterus','Cervical stretch → stronger labor contractions')+'<p>Breast: suckling → milk ejection.</p>','Labor contractions reinforce oxytocin release.');
+    function track(title,signal,content,feedback,note){return '<article class="combined-track"><h4>'+escapeHtml(title)+'</h4><div class="combined-signal">'+escapeHtml(signal)+'</div><div class="combined-track-content">'+content+'</div>'+(feedback||[]).map(function(item){return '<p class="combined-feedback" data-feedback-kind="'+item.kind+'"><b>'+(item.kind==='positive'?'+ Positive feedback: ':'− Negative feedback: ')+'</b>'+escapeHtml(item.text)+'</p>'}).join('')+(note?'<p class="combined-note">'+escapeHtml(note)+'</p>':'')+'</article>'}
+    var gonadal=track('Gonadal','GnRH → FSH + LH',organ('uterus','Ovaries','FSH: estradiol; LH surge: ovulation and progesterone')+organ('testes','Testes','FSH: Sertoli cells and inhibin B; LH: testosterone'),[{kind:'negative',text:'Sex steroids inhibit GnRH and FSH/LH; inhibin B inhibits FSH.'},{kind:'positive',text:'Sustained high estradiol stimulates the LH surge.'}]);
+    var thyroid=track('Thyroid','TRH → TSH',organ('thyroid','Thyroid follicles','T4 + T3 → metabolism, growth and development'),[{kind:'negative',text:'T3/T4 inhibit TRH and TSH.'}]);
+    var adrenal=track('Adrenal cortex','CRH → ACTH',organ('adrenals','Adrenal cortex','Zona fasciculata → cortisol; zona reticularis → DHEA and androgens'),[{kind:'negative',text:'Cortisol inhibits CRH and ACTH.'}]);
+    var growth=track('Growth hormone','GHRH (+), somatostatin (−) → GH',organ('liver','Liver','IGF-1 → bone and tissue growth')+'<p>GH also acts directly on tissues.</p>',[{kind:'negative',text:'GH and IGF-1 reduce GH release.'}]);
+    var prolactin=track('Prolactin','Dopamine (−), TRH (+) → PRL',organ('breast','Breast','Milk production; suckling reduces dopamine inhibition'),[],'Oxytocin causes milk ejection.');
+    var adh=track('AVP / ADH','Hypothalamic synthesis → posterior release',organ('kidneys','Kidney collecting ducts','High osmolality or low volume → AVP → water reabsorption'),[{kind:'negative',text:'Lower osmolality and restored volume reduce AVP release.'}]);
+    var oxytocin=track('Oxytocin','Hypothalamic synthesis → posterior release',organ('uterus','Uterus','Cervical stretch → stronger labor contractions')+'<p>Breast: suckling → milk ejection.</p>',[{kind:'positive',text:'Labor contractions increase cervical stretch and oxytocin release.'}]);
     function raasStep(label,image,detail){return '<div class="combined-raas-step">'+(image?'<img src="'+images[image]+'" alt="">':'')+'<span><b>'+escapeHtml(label)+'</b>'+(detail?'<small>'+escapeHtml(detail)+'</small>':'')+'</span></div>'}
-    return '<div class="combined-flow" aria-label="Combined hormone pathways"'+(Number(viewScale)?' style="--chem-view-scale:'+Number(viewScale).toFixed(2)+'"':'')+'>'+
+    return '<div class="combined-flow" aria-label="Combined hormone pathways"'+(Number(viewScale)?' style="--chem-view-scale:'+Number(viewScale).toFixed(2)+'"':'')+'><svg class="combined-wires" aria-hidden="true"></svg>'+
       '<div class="combined-core">'+organ('brain','Hypothalamus','One control center for the pituitary pathways')+'</div>'+
       '<div class="combined-core-arrow"><span>portal signals and nerve axons</span><b>↓</b></div>'+
       '<div class="combined-core">'+organ('pituitary','Pituitary gland','Anterior lobe and posterior lobe')+'</div>'+
@@ -1475,8 +1482,8 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
       '</div>'+
       '<section class="combined-raas"><h3>RAAS <small>kidney driven; separate from the pituitary</small></h3><div class="combined-raas-chain">'+
         raasStep('Low blood pressure or volume','','')+'<i>→</i>'+raasStep('Kidneys release renin','kidneys','')+'<i>→</i>'+raasStep('Angiotensinogen → angiotensin I','liver','renin acts on liver angiotensinogen')+'<i>→</i>'+raasStep('ACE → angiotensin II','lungs','lungs and vascular endothelium')+
-      '</div><div class="combined-raas-results"><div>Angiotensin II → <b>vasoconstriction</b> → higher blood pressure</div><div>'+organ('adrenals','Adrenal zona glomerulosa','Aldosterone → kidney sodium retention; water follows → higher blood volume and pressure')+'</div></div></section>'+
-      '<p class="combined-legend">(+) stimulates · (−) inhibits · ↺ feedback</p></div>';
+      '</div><div class="combined-raas-results"><div>Angiotensin II → <b>vasoconstriction</b> → higher blood pressure</div><div>'+organ('adrenals','Adrenal zona glomerulosa','Aldosterone → kidney sodium retention; water follows → higher blood volume and pressure')+'</div></div><p class="combined-raas-feedback">− Negative feedback: restored pressure removes the low-pressure stimulus, so renin release falls.</p></section>'+
+      '<p class="combined-legend"><span><i></i>Forward pathway</span><span class="negative"><i></i>Negative feedback: reduces release</span><span class="positive"><i></i>Positive feedback: increases release</span></p></div>';
   }
   function flowHtml(chart,viewScale,branchPath){
     if(isDefaultCombinedChart(chart)&&(!isAdmin||viewScale==null))return combinedFlowHtml(viewScale);
@@ -1552,7 +1559,43 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
       if(pill)pill.textContent=Math.round(scale*100)+'%';
     }
   }
+  function drawCombinedWires(scope){
+    (scope&&scope.querySelectorAll?scope:document).querySelectorAll('.combined-flow').forEach(function(flow){
+      var svg=flow.querySelector('.combined-wires');
+      if(!svg)return;
+      var bounds=flow.getBoundingClientRect(),sx=bounds.width/flow.offsetWidth,sy=bounds.height/flow.offsetHeight;
+      if(!sx||!sy)return;
+      svg.setAttribute('viewBox','0 0 '+flow.offsetWidth+' '+flow.offsetHeight);
+      svg.innerHTML='<defs><marker id="combinedForwardArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 9 5 L 0 10 z" fill="#1f74a8"/></marker><marker id="combinedNegativeArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 9 5 L 0 10 z" fill="#b03058"/></marker><marker id="combinedPositiveArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 9 5 L 0 10 z" fill="#bf720e"/></marker></defs>';
+      function box(el){var r=el.getBoundingClientRect();return {left:(r.left-bounds.left)/sx,right:(r.right-bounds.left)/sx,top:(r.top-bounds.top)/sy,bottom:(r.bottom-bounds.top)/sy,cx:(r.left+r.width/2-bounds.left)/sx,cy:(r.top+r.height/2-bounds.top)/sy}}
+      function wire(d,kind,arrow){var p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',d);if(kind)p.setAttribute('class','combined-return-'+kind);if(arrow)p.setAttribute('marker-end','url(#combined'+(kind==='negative'?'Negative':kind==='positive'?'Positive':'Forward')+'Arrow)');svg.appendChild(p)}
+      function n(x){return x.toFixed(1)}
+      var pit=flow.querySelectorAll('.combined-core')[1],anterior=flow.querySelector('.combined-anterior'),posterior=flow.querySelector('.combined-posterior');
+      if(pit&&anterior&&posterior){var a=box(anterior),b=box(posterior),p=box(pit),junction=a.top-24;wire('M '+n(p.cx)+' '+n(p.bottom)+' V '+n(junction),'',false);wire('M '+n(a.cx)+' '+n(junction)+' H '+n(b.cx),'',false);wire('M '+n(a.cx)+' '+n(junction)+' V '+n(a.top-2),'',true);wire('M '+n(b.cx)+' '+n(junction)+' V '+n(b.top-2),'',true)}
+      flow.querySelectorAll('.combined-lobe').forEach(function(lobe){
+        var header=lobe.querySelector('h3'),cards=Array.from(lobe.querySelectorAll('.combined-track'));
+        if(!header||!cards.length)return;
+        var panel=box(lobe),h=box(header),rail=panel.left+7,rows=[];
+        cards.forEach(function(card){var c=box(card),row=rows.find(function(item){return Math.abs(item.top-c.top)<3});if(!row){row={top:c.top,cards:[]};rows.push(row)}row.cards.push(c)});
+        rows.sort(function(x,y){return x.top-y.top});
+        var last=rows[rows.length-1].top-9;
+        wire('M '+n(h.cx)+' '+n(h.bottom)+' V '+n(h.bottom+7)+' H '+n(rail)+' V '+n(last),'',false);
+        rows.forEach(function(row){var y=row.top-9,max=Math.max.apply(null,row.cards.map(function(c){return c.cx}));wire('M '+n(rail)+' '+n(y)+' H '+n(max),'',false);row.cards.forEach(function(c){wire('M '+n(c.cx)+' '+n(y)+' V '+n(c.top-2),'',true)})});
+      });
+      flow.querySelectorAll('.combined-track').forEach(function(card){
+        var signal=card.querySelector('.combined-signal'),returns=card.querySelectorAll('.combined-feedback');
+        if(!signal)return;
+        var c=box(card),s=box(signal);
+        returns.forEach(function(item,i){var f=box(item),kind=item.dataset.feedbackKind||'negative',rail=c.right+4+i*3;wire('M '+n(f.right-2)+' '+n(f.cy)+' H '+n(rail)+' V '+n(s.cy)+' H '+n(s.right-5),kind,true)});
+      });
+      var steps=flow.querySelectorAll('.combined-raas-step'),results=flow.querySelectorAll('.combined-raas-results>div');
+      if(steps.length&&results.length){var source=box(steps[steps.length-1]),first=box(results[0]),last=box(results[results.length-1]),y=(source.bottom+first.top)/2;wire('M '+n(source.cx)+' '+n(source.bottom)+' V '+n(y),'',false);wire('M '+n(first.cx)+' '+n(y)+' H '+n(last.cx),'',false);Array.from(results).forEach(function(result){var r=box(result);wire('M '+n(r.cx)+' '+n(y)+' V '+n(r.top-2),'',true)})}
+      var raas=flow.querySelector('.combined-raas'),returnBand=flow.querySelector('.combined-raas-feedback');
+      if(raas&&returnBand&&steps.length){var section=box(raas),f=box(returnBand),trigger=box(steps[0]),rail=section.left+8;wire('M '+n(f.left+1)+' '+n(f.cy)+' H '+n(rail)+' V '+n(trigger.cy)+' H '+n(trigger.left+5),'negative',true)}
+    });
+  }
   function drawChemFlowLinks(scope){
+    drawCombinedWires(scope);
     var rootScope=scope&&scope.querySelectorAll?scope:document;
     rootScope.querySelectorAll('.flowchart').forEach(function(box){
       var svg=box.querySelector('.flow-link-layer');
