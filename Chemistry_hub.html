@@ -1566,7 +1566,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
       var bounds=flow.getBoundingClientRect(),sx=bounds.width/flow.offsetWidth,sy=bounds.height/flow.offsetHeight;
       if(!sx||!sy)return;
       svg.setAttribute('viewBox','0 0 '+flow.offsetWidth+' '+flow.offsetHeight);
-      svg.innerHTML='<defs><marker id="combinedForwardArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 9 5 L 0 10 z" fill="#1f74a8"/></marker><marker id="combinedNegativeArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 9 5 L 0 10 z" fill="#b03058"/></marker><marker id="combinedPositiveArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 9 5 L 0 10 z" fill="#bf720e"/></marker></defs>';
+      svg.innerHTML='<defs><marker id="combinedForwardArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M 0 0 L 9 5 L 0 10 z" fill="#1f74a8"/></marker><marker id="combinedNegativeArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M 0 0 L 9 5 L 0 10 z" fill="#b03058"/></marker><marker id="combinedPositiveArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M 0 0 L 9 5 L 0 10 z" fill="#bf720e"/></marker></defs>';
       function box(el){var r=el.getBoundingClientRect();return {left:(r.left-bounds.left)/sx,right:(r.right-bounds.left)/sx,top:(r.top-bounds.top)/sy,bottom:(r.bottom-bounds.top)/sy,cx:(r.left+r.width/2-bounds.left)/sx,cy:(r.top+r.height/2-bounds.top)/sy}}
       function wire(d,kind,arrow){var p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',d);if(kind)p.setAttribute('class','combined-return-'+kind);if(arrow)p.setAttribute('marker-end','url(#combined'+(kind==='negative'?'Negative':kind==='positive'?'Positive':'Forward')+'Arrow)');svg.appendChild(p)}
       function n(x){return x.toFixed(1)}
@@ -1585,7 +1585,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
         var signal=card.querySelector('.combined-signal'),returns=card.querySelectorAll('.combined-feedback');
         if(!signal)return;
         var c=box(card),s=box(signal);
-        returns.forEach(function(item,i){var f=box(item),kind=item.dataset.feedbackKind||'negative',rail=c.right-8-i*8,targetY=s.top+(s.bottom-s.top)*(i+1)/(returns.length+1);wire('M '+n(f.right)+' '+n(f.cy)+' H '+n(rail)+' V '+n(targetY)+' H '+n(s.right+2),kind,true)});
+        returns.forEach(function(item,i){var f=box(item),kind=item.dataset.feedbackKind||'negative',rail=c.right-6-i*12,targetY=s.top+(s.bottom-s.top)*(i+1)/(returns.length+1);wire('M '+n(f.right)+' '+n(f.cy)+' H '+n(rail)+' V '+n(targetY)+' H '+n(s.right+2),kind,true)});
       });
       var steps=flow.querySelectorAll('.combined-raas-step'),results=flow.querySelectorAll('.combined-raas-results>div');
       if(steps.length&&results.length){var source=box(steps[steps.length-1]),first=box(results[0]),last=box(results[results.length-1]),y=(source.bottom+first.top)/2;wire('M '+n(source.cx)+' '+n(source.bottom)+' V '+n(y),'',false);wire('M '+n(first.cx)+' '+n(y)+' H '+n(last.cx),'',false);Array.from(results).forEach(function(result){var r=box(result);wire('M '+n(r.cx)+' '+n(y)+' V '+n(r.top-2),'',true)})}
