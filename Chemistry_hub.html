@@ -433,7 +433,7 @@ html,body{max-width:100%;overflow-x:clip}
 .combined-lobe h3 small,.combined-raas h3 small{font:500 11px/1.3 Arial,sans-serif;color:#587183}
 .combined-tracks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:start;gap:22px;margin:30px 0 0}
 .combined-posterior .combined-tracks{grid-template-columns:repeat(2,minmax(0,1fr))}
-.combined-track{min-width:0;padding:12px 18px 12px 12px;border:1px solid #b5d5e5;border-radius:6px;background:#fff}
+.combined-track{min-width:0;padding:12px 38px 12px 12px;border:1px solid #b5d5e5;border-radius:6px;background:#fff}
 .combined-track h4{margin:0 0 8px;font-size:16px}
 .combined-signal{min-height:32px;padding:6px 8px;border-radius:4px;background:#eaf5fb;color:#105381;font:700 12px/1.25 Arial,sans-serif}
 .combined-track-content{position:relative;display:grid;gap:5px;margin-top:20px}
@@ -1585,7 +1585,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
         var signal=card.querySelector('.combined-signal'),returns=card.querySelectorAll('.combined-feedback');
         if(!signal)return;
         var c=box(card),s=box(signal);
-        returns.forEach(function(item,i){var f=box(item),kind=item.dataset.feedbackKind||'negative',rail=c.right-6-i*5,targetY=s.top+Math.min(s.bottom-s.top-7,8+i*12);wire('M '+n(f.right)+' '+n(f.cy)+' H '+n(rail)+' V '+n(targetY)+' H '+n(s.right+1),kind,true)});
+        returns.forEach(function(item,i){var f=box(item),kind=item.dataset.feedbackKind||'negative',rail=c.right-8-i*8,targetY=s.top+(s.bottom-s.top)*(i+1)/(returns.length+1);wire('M '+n(f.right)+' '+n(f.cy)+' H '+n(rail)+' V '+n(targetY)+' H '+n(s.right+2),kind,true)});
       });
       var steps=flow.querySelectorAll('.combined-raas-step'),results=flow.querySelectorAll('.combined-raas-results>div');
       if(steps.length&&results.length){var source=box(steps[steps.length-1]),first=box(results[0]),last=box(results[results.length-1]),y=(source.bottom+first.top)/2;wire('M '+n(source.cx)+' '+n(source.bottom)+' V '+n(y),'',false);wire('M '+n(first.cx)+' '+n(y)+' H '+n(last.cx),'',false);Array.from(results).forEach(function(result){var r=box(result);wire('M '+n(r.cx)+' '+n(y)+' V '+n(r.top-2),'',true)})}
