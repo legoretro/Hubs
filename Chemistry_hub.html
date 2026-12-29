@@ -412,6 +412,51 @@ html,body{max-width:100%;overflow-x:clip}
 @media print{.axis-branch-card{min-height:0;padding:6px 8px}.axis-branch-head img{width:40px;height:38px}.axis-branch-head strong{font-size:12px}.axis-branch-lines{font-size:9px;gap:3px}.axis-feedback{margin-top:6px;padding:4px 6px;font-size:9px}}
 @media(max-width:600px){.raas-flow{padding:15px 8px 22px;font-size:14px}.raas-flow .raas-box{padding:7px 8px;min-height:48px}.raas-flow .raas-box.raas-illustrated{min-height:66px;gap:8px}.raas-flow .raas-organ{width:58px;height:54px}.raas-flow .raas-branches{gap:12px}.raas-flow .raas-branch .raas-box{font-size:13px}.raas-flow .raas-branch .raas-box.raas-illustrated{flex-direction:column;min-height:120px;gap:2px;text-align:center}.raas-flow .raas-branch .raas-copy{align-items:center}.raas-flow .raas-branch .raas-organ{width:65px;height:65px}.raas-flow .raas-box small{font-size:11px}}
 @media print{.raas-flow{max-width:100%;padding:4px 8px;font-size:13px;zoom:1!important}.raas-flow .raas-box{min-height:37px;padding:5px 8px}.raas-flow .raas-box.raas-illustrated,.raas-flow .raas-branch .raas-box.raas-illustrated{min-height:62px}.raas-flow .raas-organ,.raas-flow .raas-branch .raas-organ{width:48px;height:52px}.raas-flow .raas-arrow{min-height:23px}.raas-flow .raas-arrow b{font-size:21px}.raas-flow .raas-branches{margin-top:22px;padding-top:20px}.raas-flow .raas-branches::after{top:-22px;height:22px}.raas-flow .raas-branch::before{top:-20px;height:22px}.raas-flow .raas-branch .raas-arrow{min-height:22px}}
+.combined-flow{width:1220px;max-width:none;margin:0 auto;padding:24px 28px 30px;background:#fff;color:#0b3558;font:600 14px/1.35 Georgia,"Times New Roman",serif;zoom:var(--chem-view-scale,1)}
+.combined-flow *{box-sizing:border-box}
+.combined-core{width:350px;margin:0 auto;padding:10px 15px;border:1.5px solid #1f74a8;border-radius:7px;background:#f4fbff}
+.combined-organ{display:flex;align-items:center;gap:10px;min-width:0;text-align:left}
+.combined-organ img{width:58px;height:54px;flex:none;object-fit:contain}
+.combined-organ span{display:flex;flex-direction:column;min-width:0;gap:3px}
+.combined-organ b{font-size:15px}
+.combined-organ small{color:#486a7d;font:500 12px/1.35 Arial,sans-serif}
+.combined-core .combined-organ{justify-content:center}
+.combined-core-arrow{height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#1f74a8;font:500 11px Arial,sans-serif}
+.combined-core-arrow b{font:500 27px/.9 Arial,sans-serif}
+.combined-lobes{position:relative;display:grid;grid-template-columns:3fr 1.15fr;gap:22px;margin-top:44px;padding-top:24px}
+.combined-lobes::before{content:"";position:absolute;top:0;left:37%;right:13%;border-top:1.5px solid #1f74a8}
+.combined-lobes::after{content:"";position:absolute;top:-44px;left:50%;height:44px;border-left:1.5px solid #1f74a8}
+.combined-lobe{position:relative;min-width:0;padding:13px;border:1.5px solid #1f74a8;border-radius:7px;background:#fbfdff}
+.combined-lobe::before{content:"";position:absolute;top:-24px;left:50%;height:24px;border-left:1.5px solid #1f74a8}
+.combined-lobe::after{content:"▼";position:absolute;top:-4px;left:50%;transform:translateX(-50%);color:#1f74a8;font:10px Arial,sans-serif}
+.combined-lobe h3,.combined-raas h3{display:flex;align-items:baseline;gap:8px;margin:0;padding:0 0 10px;border-bottom:1px solid #d7e9f2;font-size:17px}
+.combined-lobe h3 small,.combined-raas h3 small{font:500 11px/1.3 Arial,sans-serif;color:#587183}
+.combined-tracks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.combined-posterior .combined-tracks{grid-template-columns:1fr}
+.combined-track{min-width:0;min-height:231px;padding:12px;border:1px solid #b5d5e5;border-radius:6px;background:#fff}
+.combined-track h4{margin:0 0 8px;font-size:16px}
+.combined-signal{min-height:32px;padding:6px 8px;border-radius:4px;background:#eaf5fb;color:#105381;font:700 12px/1.25 Arial,sans-serif}
+.combined-track-content{display:grid;gap:5px;margin-top:10px}
+.combined-track-content .combined-organ{align-items:flex-start;gap:6px}
+.combined-track-content .combined-organ img{width:44px;height:46px}
+.combined-track-content .combined-organ b{font-size:13px}
+.combined-track-content .combined-organ small,.combined-track-content p{font:500 11px/1.3 Arial,sans-serif}
+.combined-track-content p{margin:0;color:#30576a}
+.combined-feedback{margin:9px 0 0;padding-top:7px;border-top:1px solid #e1edf2;color:#527184;font:500 10px/1.3 Arial,sans-serif}
+.combined-raas{margin-top:35px;padding:16px;border:1.5px solid #1f74a8;border-radius:7px;background:#fbfdff}
+.combined-raas-chain{display:flex;align-items:stretch;gap:5px;margin-top:15px}
+.combined-raas-step{display:flex;align-items:center;gap:7px;min-width:0;flex:1;padding:8px;border:1px solid #b5d5e5;border-radius:5px;background:#fff}
+.combined-raas-step img{width:48px;height:50px;flex:none;object-fit:contain}
+.combined-raas-step span{display:flex;flex-direction:column;gap:3px}
+.combined-raas-step b{font-size:13px}
+.combined-raas-step small{color:#547184;font:500 10px/1.3 Arial,sans-serif}
+.combined-raas-chain i{align-self:center;color:#1f74a8;font:500 24px Arial,sans-serif;font-style:normal}
+.combined-raas-results{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0 0;padding-top:20px;border-top:1.5px solid #1f74a8}
+.combined-raas-results>div{position:relative;min-height:67px;display:flex;align-items:center;padding:8px 12px;border:1px solid #b5d5e5;border-radius:5px;background:#fff;font-size:13px}
+.combined-raas-results>div::before{content:"↓";position:absolute;top:-25px;left:50%;color:#1f74a8;font:500 20px Arial,sans-serif}
+.combined-legend{margin:14px 0 0;text-align:center;color:#5b7888;font:500 11px Arial,sans-serif}
+@media(max-width:700px){.combined-flow{width:760px;padding:18px}.combined-lobes{grid-template-columns:1fr}.combined-lobes::before{display:none}.combined-lobe::before{display:none}.combined-lobe::after{display:none}.combined-tracks{grid-template-columns:repeat(2,minmax(0,1fr))}.combined-posterior .combined-tracks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{.combined-flow{width:1220px;zoom:.72!important;padding:8px 12px}.combined-track{min-height:0}.combined-lobes{gap:14px}.combined-raas{break-inside:avoid}}
 </style></head>
 <body class="intro-active">
 <div id="intro">
@@ -886,6 +931,18 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
   // Restored from the site's earlier Regular Flowcharts starter set.
   function restoredRegularFlowcharts(){
     return [
+      {id:'combined-axis',title:'Combined',organ:'Hypothalamus',note:'Shared hypothalamus and pituitary pathways, with the kidney-driven RAAS alongside them.',nodeMeta:{},paths:[
+        'Hypothalamus > GnRH > Anterior pituitary > FSH and LH > Ovaries and testes > Sex steroids and inhibin',
+        'Hypothalamus > TRH > Anterior pituitary > TSH > Thyroid > T4 and T3',
+        'Hypothalamus > CRH > Anterior pituitary > ACTH > Adrenal cortex > Cortisol',
+        'Hypothalamus > CRH > Anterior pituitary > ACTH > Adrenal cortex > DHEA and androstenedione',
+        'Hypothalamus > GHRH and somatostatin > Anterior pituitary > GH > Liver > IGF-1 > Tissue growth',
+        'Hypothalamus > Dopamine inhibition > Anterior pituitary > Prolactin > Breast > Milk production',
+        'Hypothalamus > AVP synthesis > Posterior pituitary > AVP release > Kidney > Water reabsorption',
+        'Hypothalamus > Oxytocin synthesis > Posterior pituitary > Oxytocin release > Breast and uterus > Milk ejection and labor contractions',
+        'Low blood pressure or volume > Kidney renin > Liver angiotensinogen > Angiotensin I > ACE > Angiotensin II > Vasoconstriction',
+        'Low blood pressure or volume > Kidney renin > Liver angiotensinogen > Angiotensin I > ACE > Angiotensin II > Adrenal zona glomerulosa > Aldosterone > Kidney sodium and water retention'
+      ],links:[]},
       {id:'gonadal-axis',title:'Gonadal',organ:'Hypothalamus',note:"GnRH drives FSH and LH; ovarian and testicular pathways and feedback are shown below.",nodeMeta:{},paths:["Hypothalamus > GnRH > Anterior pituitary > FSH > Ovaries: follicles > Estradiol", "Hypothalamus > GnRH > Anterior pituitary > LH > Ovaries: ovulation and corpus luteum > Progesterone", "Hypothalamus > GnRH > Anterior pituitary > FSH > Testes: Sertoli cells > Spermatogenesis and inhibin B", "Hypothalamus > GnRH > Anterior pituitary > LH > Testes: Leydig cells > Testosterone"],links:[]},
       {id:'thyroid-axis',title:'Thyroid',organ:'Hypothalamus',note:"TRH\u2013TSH\u2013thyroid pathway; circulating thyroid hormones provide negative feedback.",nodeMeta:{},paths:["Hypothalamus > TRH > Anterior pituitary > TSH > Thyroid follicles > T4 and T3 > Metabolic effects"],links:[]},
       {id:'adrenal-cortisol-axis',title:'Adrenal Cortisol',organ:'Hypothalamus',note:"CRH\u2013ACTH\u2013cortisol pathway with negative feedback.",nodeMeta:{},paths:["Hypothalamus > CRH > Anterior pituitary > ACTH > Adrenal cortex: zona fasciculata > Cortisol > Stress and metabolic effects"],links:[]},
@@ -1210,6 +1267,10 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
       base.charts.forEach(function(chart){if(!existingIds.has(chart.id))sourceCharts.push(chart)});
       needsStarterSync=true;
     }
+    if(!sourceCharts.some(function(chart){return chart.id==='combined-axis'})){
+      sourceCharts.unshift(base.charts.find(function(chart){return chart.id==='combined-axis'}));
+      needsStarterSync=true;
+    }
     if(incoming.starter!==base.starter)needsStarterSync=true;
     var charts=sourceCharts.map(function(chart){
       var copy=Object.assign({},chart);
@@ -1387,7 +1448,38 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     var branches=d.branches?'<div class="raas-branches">'+d.branches.map(function(branch){var src=images[branch[1]],img=src?'<img src="'+src+'" alt="">':'';return '<div class="raas-branch"><div class="axis-branch-card"><div class="axis-branch-head">'+img+'<strong>'+escapeHtml(branch[0])+'</strong></div><div class="axis-branch-lines">'+branch[2].map(function(line){return '<p>'+escapeHtml(line)+'</p>'}).join('')+'</div></div></div>'}).join('')+'</div>':'';
     return '<div class="raas-flow axis-flow" aria-label="'+escapeHtml(chart.title)+' hormone pathway"'+(Number(viewScale)?' style="--chem-view-scale:'+Number(viewScale).toFixed(2)+'"':'')+'>'+steps+branches+(d.feedback?'<div class="axis-feedback"><b>Feedback:</b> '+escapeHtml(d.feedback)+'</div>':'')+'</div>';
   }
+  function isDefaultCombinedChart(chart){
+    if(!chart||chart.id!=='combined-axis')return false;
+    var original=restoredRegularFlowcharts().find(function(item){return item.id===chart.id});
+    return !!original&&JSON.stringify(chart.paths)===JSON.stringify(original.paths);
+  }
+  function combinedFlowHtml(viewScale){
+    var images={brain:'axis-assets/axis-brain.png',pituitary:'axis-assets/axis-pituitary.png',thyroid:'axis-assets/axis-thyroid.png',uterus:'axis-assets/axis-uterus.svg',testes:'axis-assets/axis-testes.svg',breast:'axis-assets/axis-breast.svg',adrenals:'raas-assets/raas-adrenals.png',kidneys:'raas-assets/raas-kidneys.png',liver:'raas-assets/raas-liver.png',lungs:'raas-assets/raas-lungs.png'};
+    function organ(image,label,detail){return '<div class="combined-organ"><img src="'+images[image]+'" alt=""><span><b>'+escapeHtml(label)+'</b>'+(detail?'<small>'+escapeHtml(detail)+'</small>':'')+'</span></div>'}
+    function track(title,signal,content,feedback){return '<article class="combined-track"><h4>'+escapeHtml(title)+'</h4><div class="combined-signal">'+escapeHtml(signal)+'</div><div class="combined-track-content">'+content+'</div>'+(feedback?'<p class="combined-feedback">↺ '+escapeHtml(feedback)+'</p>':'')+'</article>'}
+    var gonadal=track('Gonadal','GnRH → FSH + LH',organ('uterus','Ovaries','FSH: estradiol; LH surge: ovulation and progesterone')+organ('testes','Testes','FSH: Sertoli cells and inhibin B; LH: testosterone'),'Sex steroids and inhibin B feed back; high estradiol triggers the LH surge.');
+    var thyroid=track('Thyroid','TRH → TSH',organ('thyroid','Thyroid follicles','T4 + T3 → metabolism, growth and development'),'T3/T4 suppress TRH and TSH.');
+    var adrenal=track('Adrenal cortex','CRH → ACTH',organ('adrenals','Adrenal cortex','Zona fasciculata → cortisol; zona reticularis → DHEA and androgens'),'Cortisol suppresses CRH and ACTH.');
+    var growth=track('Growth hormone','GHRH (+), somatostatin (−) → GH',organ('liver','Liver','IGF-1 → bone and tissue growth')+'<p>GH also acts directly on tissues.</p>','GH and IGF-1 reduce GH release.');
+    var prolactin=track('Prolactin','Dopamine (−), TRH (+) → PRL',organ('breast','Breast','Milk production; suckling reduces dopamine inhibition'),'Milk ejection is an oxytocin effect.');
+    var adh=track('AVP / ADH','Hypothalamic synthesis → posterior release',organ('kidneys','Kidney collecting ducts','High osmolality or low volume → AVP → water reabsorption'),'Water retention lowers osmolality and helps restore volume.');
+    var oxytocin=track('Oxytocin','Hypothalamic synthesis → posterior release',organ('uterus','Uterus','Cervical stretch → stronger labor contractions')+'<p>Breast: suckling → milk ejection.</p>','Labor contractions reinforce oxytocin release.');
+    function raasStep(label,image,detail){return '<div class="combined-raas-step">'+(image?'<img src="'+images[image]+'" alt="">':'')+'<span><b>'+escapeHtml(label)+'</b>'+(detail?'<small>'+escapeHtml(detail)+'</small>':'')+'</span></div>'}
+    return '<div class="combined-flow" aria-label="Combined hormone pathways"'+(Number(viewScale)?' style="--chem-view-scale:'+Number(viewScale).toFixed(2)+'"':'')+'>'+
+      '<div class="combined-core">'+organ('brain','Hypothalamus','One control center for the pituitary pathways')+'</div>'+
+      '<div class="combined-core-arrow"><span>portal signals and nerve axons</span><b>↓</b></div>'+
+      '<div class="combined-core">'+organ('pituitary','Pituitary gland','Anterior lobe and posterior lobe')+'</div>'+
+      '<div class="combined-lobes">'+
+        '<section class="combined-lobe combined-anterior"><h3>Anterior pituitary <small>releasing hormones travel in portal blood</small></h3><div class="combined-tracks">'+gonadal+thyroid+adrenal+growth+prolactin+'</div></section>'+
+        '<section class="combined-lobe combined-posterior"><h3>Posterior pituitary <small>releases hormones made in the hypothalamus</small></h3><div class="combined-tracks">'+adh+oxytocin+'</div></section>'+
+      '</div>'+
+      '<section class="combined-raas"><h3>RAAS <small>kidney driven; separate from the pituitary</small></h3><div class="combined-raas-chain">'+
+        raasStep('Low blood pressure or volume','','')+'<i>→</i>'+raasStep('Kidneys release renin','kidneys','')+'<i>→</i>'+raasStep('Angiotensinogen → angiotensin I','liver','renin acts on liver angiotensinogen')+'<i>→</i>'+raasStep('ACE → angiotensin II','lungs','lungs and vascular endothelium')+
+      '</div><div class="combined-raas-results"><div>Angiotensin II → <b>vasoconstriction</b> → higher blood pressure</div><div>'+organ('adrenals','Adrenal zona glomerulosa','Aldosterone → kidney sodium retention; water follows → higher blood volume and pressure')+'</div></div></section>'+
+      '<p class="combined-legend">(+) stimulates · (−) inhibits · ↺ feedback</p></div>';
+  }
   function flowHtml(chart,viewScale,branchPath){
+    if(isDefaultCombinedChart(chart)&&(!isAdmin||viewScale==null))return combinedFlowHtml(viewScale);
     if(isDefaultRaasChart(chart)&&(!isAdmin||viewScale==null))return raasFlowHtml(viewScale);
     if(isDefaultAxisChart(chart)&&(!isAdmin||viewScale==null))return axisFlowHtml(chart,viewScale);
     var tree=focusedTree(chart,branchPath);
@@ -2007,7 +2099,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     document.getElementById('regularChartTabs').innerHTML=chartTabsHtml();
     var paths=(chart.paths||[]).join('\n');
     var note=chart.note?'<p>'+escapeHtml(chart.note)+'</p>':'';
-    var customPathway=!isAdmin&&(isDefaultRaasChart(chart)||isDefaultAxisChart(chart));
+    var customPathway=!isAdmin&&(isDefaultCombinedChart(chart)||isDefaultRaasChart(chart)||isDefaultAxisChart(chart));
     var nodeCount=flatChartNodes(chart).length,linkCount=normalizeLinks(chart.links).length;
     var meta=customPathway?'':nodeCount+' boxes / '+linkCount+' feedback lines'+(chemLinkFrom&&chemLinkFrom.chart===chart.id?' / linking: choose another box':'');
     var tray='<div class="chem-flow-editor-tray"><div class="chem-flow-preview-head"><div class="chem-flow-title-row"><h2>'+escapeHtml(chart.title||'Untitled Flowchart')+'</h2>'+note+(meta?'<div class="chem-flow-meta">'+escapeHtml(meta)+'</div>':'')+'</div><div class="chem-flow-toolbar"><button type="button" class="chem-flow-tool-btn" data-action="flow-zoom" data-dir="-1">Zoom out</button><span class="chem-flow-zoom-pill">'+Math.round(chemFlowZoom*100)+'%</span><button type="button" class="chem-flow-tool-btn" data-action="flow-zoom" data-dir="1">Zoom in</button><button type="button" class="chem-flow-tool-btn" data-action="flow-zoom-reset">Fit</button><button type="button" class="chem-flow-tool-btn" data-action="chem-page-fit" data-chart="'+escapeHtml(chart.id)+'">Page fit</button><button type="button" class="chem-flow-tool-btn admin-only'+(chemMoveMode?' active':'')+'" data-action="chem-move-mode" aria-pressed="'+chemMoveMode+'">Move Mode</button><button type="button" class="chem-flow-tool-btn admin-only" data-action="chem-auto-arrange" data-chart="'+escapeHtml(chart.id)+'">Auto arrange</button><button type="button" class="chem-flow-tool-btn admin-only" data-action="selected-add-sibling" data-chart="'+escapeHtml(chart.id)+'" data-path="'+escapeHtml((selectedChemNode(chart)||{}).path||'')+'">+ Branch</button><button type="button" class="chem-flow-tool-btn primary" data-action="export-chart" data-chart="'+escapeHtml(chart.id)+'">Export</button></div></div>'+(isAdmin?selectedNodePanelHtml(chart):'')+'<details class="chem-chart-settings admin-only"><summary>Chart settings</summary><div class="chem-chart-settings-grid"><label>Title<input data-action="chart-field" data-chart="'+escapeHtml(chart.id)+'" data-field="title" value="'+escapeHtml(chart.title||'')+'"></label><label>Optional note<input data-action="chart-field" data-chart="'+escapeHtml(chart.id)+'" data-field="note" value="'+escapeHtml(chart.note||'')+'"></label><button type="button" class="mini-btn danger" data-action="delete-chart" data-chart="'+escapeHtml(chart.id)+'">Delete chart</button></div></details></div>';
@@ -2274,7 +2366,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
   function fitChemFlowToCanvas(chartId,pageFit){
     var article=document.querySelector('article[data-chart="'+chartId+'"]');
     if(!article)return false;
-    var canvas=article.querySelector('.chem-flow-canvas'),root=article.querySelector('.flow-root, .raas-flow');
+    var canvas=article.querySelector('.chem-flow-canvas'),root=article.querySelector('.flow-root, .raas-flow, .combined-flow');
     if(!canvas||!root)return false;
     var rect=root.getBoundingClientRect();
     var currentZoom=Math.max(.01,Number(getComputedStyle(root).zoom)||1);
