@@ -463,7 +463,8 @@ html,body{max-width:100%;overflow-x:clip}
 .combined-legend .negative i{border-color:#b03058}
 .combined-legend .positive i{border-color:#bf720e}
 @media(max-width:700px){.combined-flow{padding:18px}}
-@media print{.combined-flow{width:1760px;zoom:.5!important;padding:8px 12px}.combined-track{min-height:0}.combined-lobes{gap:14px}.combined-raas{break-inside:avoid}}
+.hub-pdf-preview-content.chem-print-preview .combined-flow{zoom:var(--chem-print-scale,.5)!important}
+@media print{.combined-flow{width:1760px;zoom:var(--chem-print-scale,.5)!important}.combined-raas{break-inside:avoid}}
 </style></head>
 <body class="intro-active">
 <div id="intro">
@@ -1567,7 +1568,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
       if(!sx||!sy)return;
       svg.setAttribute('viewBox','0 0 '+flow.offsetWidth+' '+flow.offsetHeight);
       svg.innerHTML='<defs><marker id="combinedForwardArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M 0 0 L 9 5 L 0 10 z" fill="#1f74a8"/></marker><marker id="combinedNegativeArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M 0 0 L 9 5 L 0 10 z" fill="#b03058"/></marker><marker id="combinedPositiveArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M 0 0 L 9 5 L 0 10 z" fill="#bf720e"/></marker></defs>';
-      function box(el){var r=el.getBoundingClientRect();return {left:(r.left-bounds.left)/sx,right:(r.right-bounds.left)/sx,top:(r.top-bounds.top)/sy,bottom:(r.bottom-bounds.top)/sy,cx:(r.left+r.width/2-bounds.left)/sx,cy:(r.top+r.height/2-bounds.top)/sy}}
+      function box(el){var r=el.getBoundingClientRect(),matrix=svg.getScreenCTM();if(!matrix)return {left:(r.left-bounds.left)/sx,right:(r.right-bounds.left)/sx,top:(r.top-bounds.top)/sy,bottom:(r.bottom-bounds.top)/sy,cx:(r.left+r.width/2-bounds.left)/sx,cy:(r.top+r.height/2-bounds.top)/sy};var inv=matrix.inverse(),p=new DOMPoint(r.left,r.top).matrixTransform(inv),q=new DOMPoint(r.right,r.bottom).matrixTransform(inv);return {left:p.x,right:q.x,top:p.y,bottom:q.y,cx:(p.x+q.x)/2,cy:(p.y+q.y)/2}}
       function wire(d,kind,arrow){var p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',d);if(kind)p.setAttribute('class','combined-return-'+kind);if(arrow)p.setAttribute('marker-end','url(#combined'+(kind==='negative'?'Negative':kind==='positive'?'Positive':'Forward')+'Arrow)');svg.appendChild(p)}
       function n(x){return x.toFixed(1)}
       var core=flow.querySelectorAll('.combined-core'),brain=core[0],pit=core[1],anterior=flow.querySelector('.combined-anterior'),posterior=flow.querySelector('.combined-posterior');
@@ -2502,7 +2503,7 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
     area.style.top='0';
     area.style.visibility='hidden';
     drawChemFlowLinks(area);
-    var root=area.querySelector('.flow-root'),scale=.58;
+    var root=area.querySelector('.flow-root, .combined-flow'),scale=.58;
     if(root){
       var pageWidth=10.05*96,pageHeight=7.10*96;
       var width=Math.max(root.scrollWidth,root.getBoundingClientRect().width,1);
@@ -2533,8 +2534,8 @@ const PASS_HASH='d936608baaacc6b762c14b0c356026fba3b84e77d5b22e86f2fc29d3da09c67
         scaleVar:'--chem-print-scale',
         previewClass:'chem-print-preview',
         hint:'Preview updates with the style and scale. If the page edge cuts content, lower the scale before opening Save as PDF.',
-        previewReady:function(printScale,previewContent){drawChemFlowLinks(previewContent);},
-        beforePrint:function(printScale,printArea){printArea.style.setProperty('--chem-print-scale',printScale.toFixed(3));drawChemFlowLinks(printArea);},
+        previewReady:function(printScale,previewContent){requestAnimationFrame(function(){drawChemFlowLinks(previewContent)});},
+        beforePrint:function(printScale,printArea){printArea.style.setProperty('--chem-print-scale',printScale.toFixed(3));if(!printArea.querySelector('.combined-flow'))drawChemFlowLinks(printArea);},
         afterPrint:function(printArea){printArea.style.removeProperty('--chem-print-scale')}
       });
       return;
